@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vishal Gupta</title>
+<meta name="description" content="I find the half of your business AI can take off your plate, and then I build it. Book a free call.">
+<meta property="og:title" content="Vishal Gupta">
+<meta property="og:description" content="I find the half of your business AI can take off your plate, and then I build it. Book a free call.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#F7F7F2">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="preload" as="image" href="assets/P1.jpg" media="(min-width: 901px)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/P1-m.jpg" media="(max-width: 900px)" fetchpriority="high">
+<style>
+/*
+  One painted world sits fixed behind the page. Scrolling pulls the camera back through five plates,
+  each holding the one before at 40% in its centre. The words scroll over it: on a paper scrim at
+  the left on wide screens, on a paper sheet at the bottom on phones.
+  Palette: Cloud, Ink, Electric Iris. Type: Instrument Serif for display, Manrope for the rest.
+*/
+:root{
+  --cloud:#F7F7F2;
+  --ink:#121116;
+  --slate:#57545F;
+  --iris:#6658E8;
+  --iris-deep:#4E41D1;
+  --paper:247,247,242;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --sans:Manrope,"Segoe UI",Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cloud);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--iris);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:8px;z-index:50;background:var(--ink);color:var(--cloud);padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:700}
+.skip:focus{left:max(16px,env(safe-area-inset-left,0px))}
+
+/* The painted world. Height is the large viewport, so the iPhone toolbar never resizes it. */
+.stage{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:0;overflow:hidden;background:#d9cdb8;pointer-events:none}
+.plates,.overlay{position:absolute;inset:0}
+.plates{z-index:0}
+.overlay{z-index:2}
+.plate,.overlay-plate{position:absolute;transform-origin:50% 50%}
+.plate img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.plate.feather{
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent),linear-gradient(180deg,transparent,#000 2%,#000 98%,transparent);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent),linear-gradient(180deg,transparent,#000 2%,#000 98%,transparent);
+  mask-composite:intersect;
+}
+#gl{position:absolute;inset:0;z-index:1;width:100%;height:100%;display:none}
+.gl-on #gl{display:block}
+.gl-on .plates{display:none}
+.screen{position:absolute;left:0;top:0;width:1000px;height:625px;transform-origin:0 0;overflow:hidden;background:#e9e6dd}
+.screen img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center;filter:saturate(.94) contrast(.97)}
+.screen::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,236,210,.20),rgba(255,255,255,0) 42%,rgba(18,17,22,.07))}
+.scrim{position:absolute;inset:0;z-index:3;background:linear-gradient(90deg,rgba(var(--paper),.95) 0,rgba(var(--paper),.9) calc(var(--colR,45%) - 40px),rgba(var(--paper),.5) calc(var(--colR,45%) + 50px),rgba(var(--paper),0) calc(var(--colR,45%) + 170px))}
+
+/* Top bar */
+.top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:max(14px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) 14px max(24px,env(safe-area-inset-left,0px));
+  background:linear-gradient(180deg,rgba(var(--paper),.92),rgba(var(--paper),.6) 60%,rgba(var(--paper),0))}
+.top .name{font-weight:800;font-size:15px;letter-spacing:.01em;text-decoration:none}
+.top nav{display:flex;align-items:center;gap:24px;font-size:14.5px;font-weight:600}
+.top nav a.link{text-decoration:none;opacity:.82}
+.top nav a.link:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:700;text-decoration:none;border-radius:999px;padding:13px 21px;font-size:15.5px;line-height:1;transition:background-color .15s,border-color .15s}
+.btn.primary{background:var(--iris);color:#fff;border:1.5px solid var(--iris)}
+.btn.primary:hover{background:var(--iris-deep);border-color:var(--iris-deep)}
+.btn.ghost{border:1.5px solid rgba(18,17,22,.3);color:var(--ink);background:rgba(var(--paper),.55)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn.small{padding:10px 16px;font-size:14px}
+.btn.big{padding:17px 27px;font-size:17px}
+
+/* The words */
+main{position:relative;z-index:10}
+main:focus{outline:none}
+.stop{min-height:100vh;display:flex;align-items:center;padding:110px max(24px,env(safe-area-inset-right,0px)) 80px max(24px,env(safe-area-inset-left,0px))}
+.block{width:100%;max-width:min(35rem,46vw);margin-left:max(0px,calc((100vw - 1320px)/2))}
+h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.005em;margin:0;text-wrap:balance}
+h1{font-size:clamp(42px,4.5vw,70px);line-height:1.02}
+h2{font-size:clamp(38px,3.8vw,58px);line-height:1.04;margin-bottom:22px}
+.lede{font-size:clamp(18px,1.4vw,20.5px);margin:26px 0 0;max-width:30rem}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.block p{margin:0 0 16px}
+.block p:last-child{margin-bottom:0}
+.mirror{font-family:var(--serif);font-size:clamp(26px,2.3vw,33px);line-height:1.18}
+.cos{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:24px}
+.co{position:relative;display:grid;grid-template-columns:148px minmax(0,1fr);gap:18px;align-items:start}
+.co img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:8px;border:1px solid rgba(18,17,22,.14);box-shadow:0 10px 24px -14px rgba(18,17,22,.45)}
+.co h3{margin:0 0 4px;font-family:var(--sans);font-size:19px;font-weight:800;line-height:1.3}
+.co h3 a{text-decoration:none}
+.co h3 a::after{content:"";position:absolute;inset:-8px;border-radius:12px}
+.co h3 a:focus-visible{outline:none}
+.co h3 a:focus-visible::after{outline:3px solid var(--iris);outline-offset:2px}
+.co .txt{margin:0;font-size:15.5px;line-height:1.55}
+.co .url{display:inline-block;margin-top:7px;font-size:14px;font-weight:700;color:var(--iris);text-decoration:underline;text-underline-offset:3px}
+.co:hover .url{color:var(--iris-deep)}
+.writing{list-style:none;padding:0;margin:0 0 24px;border-top:1px solid rgba(18,17,22,.16)}
+.writing li{border-bottom:1px solid rgba(18,17,22,.16)}
+.writing a{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:14px 2px;text-decoration:none;font-weight:600;font-size:16.5px;line-height:1.4}
+.writing a span{flex:none;font-weight:700;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--slate)}
+.writing a:hover{color:var(--iris-deep)}
+.sign{font-size:16px}
+.sign a{color:var(--iris);font-weight:700;text-underline-offset:3px}
+footer{margin-top:40px;font-size:13px;color:var(--slate)}
+
+/* Phones and portrait tablets: the words sit on a paper sheet at the top of each stop, over the painting's
+   quiet wall or sky; the desk, the house and the city show below. The sheet scrolls with its words. */
+@media (max-width:760px), (max-aspect-ratio:4/5){
+  .scrim{display:none}
+  .block > *{max-width:40rem}
+  .stop{min-height:100vh;min-height:100svh;align-items:flex-start;padding:0 0 38vh;padding-bottom:38svh}
+  .block{max-width:none;margin:0;padding:calc(72px + env(safe-area-inset-top,0px)) max(22px,4vw) 64px;
+    background:linear-gradient(180deg,rgba(var(--paper),.97) 0,rgba(var(--paper),.97) calc(100% - 96px),rgba(var(--paper),.86) calc(100% - 46px),rgba(var(--paper),0) 100%)}
+  h1{font-size:clamp(33px,6vw,60px)}
+  h2{font-size:clamp(32px,5vw,52px)}
+}
+/* Phones */
+@media (max-width:760px){
+  body{font-size:16px}
+  .top{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+  .top nav a.link{display:none}
+  h1{font-size:clamp(33px,9vw,42px)}
+  h2{font-size:clamp(32px,8.4vw,40px);margin-bottom:16px}
+  .lede{font-size:16.5px;margin-top:16px}
+  .ctas{margin-top:22px}
+  .co{grid-template-columns:92px minmax(0,1fr);gap:14px}
+  .co h3{font-size:17.5px}
+  .co .txt{font-size:14.5px}
+  .writing a{font-size:15.5px}
+}
+/* Phones on their side */
+@media (min-width:761px) and (max-height:520px){
+  .stop{padding-top:76px;padding-bottom:40px}
+  h1{font-size:34px}
+  h2{font-size:32px;margin-bottom:12px}
+  .lede{font-size:16px;margin-top:14px}
+  .ctas{margin-top:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .btn{transition:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="stage" id="stage" aria-hidden="true">
+  <div class="plates" id="plates"></div>
+  <canvas id="gl"></canvas>
+  <div class="overlay"><div class="overlay-plate" id="overlay"><div class="screen" id="screen"><img src="assets/screen-morninglabs.jpg" alt="" width="1440" height="900"></div></div></div>
+  <div class="scrim"></div>
+</div>
+
+<header class="top">
+  <a class="name" href="#desk">Vishal Gupta</a>
+  <nav aria-label="Sections">
+    <a class="link" href="#run">What I run</a>
+    <a class="link" href="#call">The free call</a>
+    <a class="link" href="#writing">Writing</a>
+    <a class="btn primary small" data-book href="https://www.linkedin.com/in/aivishalgupta/" target="_blank" rel="noopener">Book a free call</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="stop" id="desk" aria-labelledby="h-desk">
+    <div class="block">
+      <h1 id="h-desk">You know AI could take half the work off your plate. You just don't know which half.</h1>
+      <p class="lede">I'm Vishal. I find that half, and then I build it. Two companies, one desk, Ahmedabad.</p>
+      <div class="ctas">
+        <a class="btn primary" data-book href="https://www.linkedin.com/in/aivishalgupta/" target="_blank" rel="noopener">Book a free call</a>
+        <a class="btn ghost" href="#run">See what I run</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="stop" id="about" aria-labelledby="h-about">
+    <div class="block">
+      <h2 id="h-about">Who's at the desk</h2>
+      <p>Marketer first. I studied in Geneva and worked in Switzerland, Egypt and India, getting brands in front of people. Then AI started doing real work, so I left a steady job to build with it full time. Most weeks I'm shipping something new and fixing whatever it broke.</p>
+    </div>
+  </section>
+
+  <section class="stop" id="run" aria-labelledby="h-run">
+    <div class="block">
+      <h2 id="h-run">What I run</h2>
+      <ul class="cos">
+        <li class="co">
+          <img src="assets/thumb-morningbeer.jpg" alt="" width="640" height="400" loading="lazy" decoding="async">
+          <div>
+            <h3><a href="https://www.themorningbeer.com/" target="_blank" rel="noopener">The Morning Beer</a></h3>
+            <p class="txt">The marketing side: storefront websites and ads, so your brand looks as good as your product.</p>
+            <span class="url" aria-hidden="true">themorningbeer.com</span>
+          </div>
+        </li>
+        <li class="co">
+          <img src="assets/thumb-morninglabs.jpg" alt="" width="640" height="400" loading="lazy" decoding="async">
+          <div>
+            <h3><a href="https://morninglabsai.com/" target="_blank" rel="noopener">MorningLabs AI</a></h3>
+            <p class="txt">MorningLabs AI uses the AI that's already out there to build things your business uses every day: answering customers, calling back leads, reading CVs. Each one is built around how you work, and before a customer meets it, we make its worst day happen.</p>
+            <span class="url" aria-hidden="true">morninglabsai.com</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="stop" id="call" aria-labelledby="h-call">
+    <div class="block">
+      <h2 id="h-call">The free call</h2>
+      <p class="mirror">You've heard "use AI" a hundred times. Still no idea where to start?</p>
+      <p>We go through your business one part at a time, and you leave with a plan: where AI fits, which agents are worth setting up first, and what you shouldn't automate at all. It's free. No pitch unless you ask for one.</p>
+      <div class="ctas"><a class="btn primary big" data-book href="https://www.linkedin.com/in/aivishalgupta/" target="_blank" rel="noopener">Book a free call</a></div>
+    </div>
+  </section>
+
+  <section class="stop" id="writing" aria-labelledby="h-writing">
+    <div class="block">
+      <h2 id="h-writing">Things I've written</h2>
+      <ul class="writing">
+        <li><a href="https://medium.com/@MorningLabsAI/four-questions-to-answer-before-an-ai-calling-agent-phones-your-customers-339b82b07a23" target="_blank" rel="noopener">Four questions to answer before an AI calling agent phones your customers <span>Medium</span></a></li>
+        <li><a href="https://www.linkedin.com/in/aivishalgupta/recent-activity/all/" target="_blank" rel="noopener">More on LinkedIn <span>LinkedIn</span></a></li>
+      </ul>
+      <p class="sign">Find me on <a href="https://www.linkedin.com/in/aivishalgupta/" target="_blank" rel="noopener">LinkedIn</a>, or <a data-book href="https://www.linkedin.com/in/aivishalgupta/" target="_blank" rel="noopener">book the call</a>. Ahmedabad, India.</p>
+      <footer>&copy; 2026 Vishal Gupta</footer>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const params = new URLSearchParams(location.search);
+
+  /* Settings. bookingUrl: his link once he sends it; until then every booking button opens his LinkedIn. */
+  const CONFIG = {
+    bookingUrl: '',
+    linkedin: 'https://www.linkedin.com/in/aivishalgupta/',
+    plateDir: 'assets/',
+    ratio: 2.5,
+    count: 5,
+    /* Phones: where on screen the camera pulls back from, as fractions of width and height. Wide screens work it out from the text column. */
+    focusTall: [0.5, 0.64],
+    /* How far back the camera starts (0 = P1 filling the screen). The first frame should show the desk, not only the laptop. */
+    startWide: 0.5,
+    startTall: 0.55,
+    /* Over the last section the camera tilts up toward the sky: 1 = all the way to P5's top edge. */
+    tilt: 0.55,
+    /* The laptop screen's corners in P1 as fractions of the plate: top-left, top-right, bottom-right, bottom-left. Codex's measured values go here. */
+    plateSize: 2560,
+    screenCorners: [[898.8, 1262.8], [1620.9, 1249.9], [1663.7, 1707.4], [880.5, 1722.7]],   /* site-art/screen.json, P1.png pixels */
+    screenInset: 3   /* pull each corner 3 px inside the painted bezel */
+  };
+
+  const booking = CONFIG.bookingUrl || CONFIG.linkedin;
+  document.querySelectorAll('[data-book]').forEach(a => { a.href = booking; });
+
+  const root = document.documentElement;
+  const stage = document.getElementById('stage');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const tall = window.matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5)');
+  const suffix = window.matchMedia('(max-width: 900px)').matches ? '-m' : '';
+
+  /* Build the five plates. P1 is innermost and on top. */
+  const platesEl = document.getElementById('plates');
+  const plates = [];
+  for (let i = 0; i < CONFIG.count; i++) {
+    const div = document.createElement('div');
+    div.className = 'plate' + (i < CONFIG.count - 1 ? ' feather' : '');
+    div.style.zIndex = String(CONFIG.count - i);
+    const img = new Image();
+    img.alt = '';
+    img.decoding = 'async';
+    if (i === 0) img.fetchPriority = 'high';
+    img.src = CONFIG.plateDir + 'P' + (i + 1) + suffix + '.jpg';
+    div.appendChild(img);
+    platesEl.appendChild(div);
+    plates.push({ div, img, shown: true });
+  }
+  const overlay = document.getElementById('overlay');
+  const screenEl = document.getElementById('screen');
+  /* If the desk painting fails, the real screenshot must not float on an empty background. */
+  plates[0].img.addEventListener('error', () => { overlay.style.visibility = 'hidden'; });
+
+  /* The screen's corners as fractions of the plate, each pulled toward the middle by the inset. */
+  const screenQuad = (() => {
+    const c = CONFIG.screenCorners, n = CONFIG.plateSize;
+    const cx = c.reduce((s, p) => s + p[0], 0) / c.length, cy = c.reduce((s, p) => s + p[1], 0) / c.length;
+    return c.map(([x, y]) => {
+      const dx = cx - x, dy = cy - y, l = Math.hypot(dx, dy) || 1;
+      return [(x + dx / l * CONFIG.screenInset) / n, (y + dy / l * CONFIG.screenInset) / n];
+    });
+  })();
+
+  /* Geometry */
+  let W = 0, H = 0, side = 0, fx = 0.5, fy = 0.5, start = 0;
+  function layout() {
+    W = stage.clientWidth; H = stage.clientHeight;
+    start = tall.matches ? CONFIG.startTall : CONFIG.startWide;
+    if (tall.matches) {
+      [fx, fy] = CONFIG.focusTall;
+      stage.style.removeProperty('--colR');
+    } else {
+      /* Wide screens: the art centres in the space right of the text column, and the scrim ends with the column. */
+      const colR = document.querySelector('.block').getBoundingClientRect().right;
+      fx = Math.min(0.76, Math.max(0.5, (colR + (W - colR) / 2) / W));
+      fy = 0.5;
+      stage.style.setProperty('--colR', Math.round(colR) + 'px');
+    }
+    side = 2 * Math.max(fx * W, (1 - fx) * W, fy * H, (1 - fy) * H);
+    const box = { left: (fx * W - side / 2) + 'px', top: (fy * H - side / 2) + 'px', width: side + 'px', height: side + 'px' };
+    plates.forEach(p => Object.assign(p.div.style, box));
+    Object.assign(overlay.style, box);
+    screenEl.style.transform = homography(1000, 625, screenQuad.map(([x, y]) => [x * side, y * side]));
+    measure();
+  }
+  /* Square-to-quad projective map (Heckbert), so the real screenshot sits on an angled laptop screen. */
+  function homography(w, h, q) {
+    const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q;
+    const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3;
+    const dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+    const det = dx1 * dy2 - dx2 * dy1;
+    const g = (dx3 * dy2 - dx2 * dy3) / det, k = (dx1 * dy3 - dx3 * dy1) / det;
+    const a = x1 - x0 + g * x1, b = x3 - x0 + k * x3, c = x0;
+    const d = y1 - y0 + g * y1, e = y3 - y0 + k * y3, f = y0;
+    const m = [a / w, d / w, 0, g / w, b / h, e / h, 0, k / h, 0, 0, 1, 0, c, f, 0, 1];
+    return 'matrix3d(' + m.map(v => v.toFixed(10)).join(',') + ')';
+  }
+
+  /* Scroll to zoom: the middle of each section is one plate. Anchors are clamped so the top is
+     exactly P1 and the bottom exactly P5, whatever the toolbar is doing. */
+  const stops = Array.from(document.querySelectorAll('.stop'));
+  let mids = [];
+  function measure() {
+    const y = window.scrollY, docH = root.scrollHeight;
+    mids = stops.map(s => { const r = s.getBoundingClientRect(); return r.top + y + r.height / 2; });
+    mids[0] = Math.max(mids[0], H / 2);
+    mids[mids.length - 1] = Math.min(mids[mids.length - 1], docH - H / 2);
+    for (let k = 1; k < mids.length; k++) if (mids[k] <= mids[k - 1]) mids[k] = mids[k - 1] + 1;
+  }
+  /* Holds: the picture settles while a section is being read, and travels between sections. */
+  function hold(f) {
+    const x = Math.min(1, Math.max(0, (f - 0.14) / 0.72));
+    return x * x * (3 - 2 * x);
+  }
+  function progress() {
+    const mid = window.scrollY + H / 2;
+    if (mid <= mids[0]) return 0;
+    for (let k = 0; k < mids.length - 1; k++) {
+      if (mid < mids[k + 1]) return k + hold((mid - mids[k]) / (mids[k + 1] - mids[k]));
+    }
+    return mids.length - 1;
+  }
+
+  /* Over the last section the camera tilts up to the sky: the plates slide down until P5's top
+     edge meets the top of the screen. P5 stays larger than the screen the whole way. */
+  let pan = 0;
+  function tilt(r) {
+    const x = Math.min(1, Math.max(0, r - (CONFIG.count - 2)));
+    return (side / 2 - fy * H) * CONFIG.tilt * x * x * (3 - 2 * x);
+  }
+
+  /* CSS zoom: always on until WebGL proves itself, and the fallback if it never does. */
+  let glOn = false;
+  function place(t) {
+    const move = 'translate3d(0,' + pan.toFixed(2) + 'px,0) scale(';
+    if (!glOn) {
+      for (let i = 0; i < plates.length; i++) {
+        const p = plates[i], s = Math.pow(CONFIG.ratio, i - t);
+        const show = s <= CONFIG.ratio * 1.05 && s >= 0.02;
+        if (show !== p.shown) { p.div.style.visibility = show ? 'visible' : 'hidden'; p.shown = show; }
+        if (show) p.div.style.transform = move + s.toFixed(5) + ')';
+      }
+    }
+    overlay.style.transform = move + Math.pow(CONFIG.ratio, -t).toFixed(5) + ')';
+  }
+
+  /* WebGL: the same zoom with mipmapped plates, soft seams, the morning warming as you pull back,
+     and a warm light under the mouse. */
+  const canvas = document.getElementById('gl');
+  let gl = null, loc = {}, dpr = 1;
+  const mouse = { x: 0, y: 0, tx: 0, ty: 0, on: 0, k: 0 };
+  const VS = '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  const FS = `#version 300 es
+precision highp float;
+out vec4 o;
+uniform sampler2D t0,t1,t2,t3,t4;
+uniform vec2 res,focus;
+uniform float side,T,R;
+uniform vec3 light;
+vec3 sp(int i,vec2 uv){if(i==0)return texture(t0,uv).rgb;if(i==1)return texture(t1,uv).rgb;if(i==2)return texture(t2,uv).rgb;if(i==3)return texture(t3,uv).rgb;return texture(t4,uv).rgb;}
+void main(){
+  vec2 p=gl_FragCoord.xy-focus;
+  vec3 col=vec3(0.851,0.804,0.722);
+  for(int i=4;i>=0;i--){
+    float s=pow(R,float(i)-T);
+    if(s>R*1.05||s<0.02)continue;
+    vec2 uv=p/(side*s)+0.5;
+    float e=min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y));
+    float a=i==4?step(0.,e):smoothstep(0.,0.02,e);
+    vec3 c=sp(i,vec2(clamp(uv.x,0.,1.),1.-clamp(uv.y,0.,1.)));
+    col=mix(col,c,a);
+  }
+  col*=mix(vec3(1.),vec3(1.035,1.,.95),clamp(T/4.,0.,1.));
+  if(light.z>0.001){
+    float d=length(gl_FragCoord.xy-light.xy)/max(res.x,res.y);
+    float g=exp(-d*d*22.)*0.3*light.z;
+    col=1.-(1.-col)*(1.-g*vec3(1.,.82,.58));
+  }
+  o=vec4(col,1.);
+}`;
+  function compile(type, src) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || 'shader');
+    return s;
+  }
+  function setupGL() {
+    gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
+    if (!gl) return false;
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) || 'link');
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const al = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al, 2, gl.FLOAT, false, 0, 0);
+    ['res', 'focus', 'side', 'T', 'R', 'light', 't0', 't1', 't2', 't3', 't4'].forEach(n => { loc[n] = gl.getUniformLocation(prog, n); });
+    for (let i = 0; i < 5; i++) gl.uniform1i(loc['t' + i], i);
+    return true;
+  }
+  /* Safari: wait for decode() before uploading, or the texture can come up black. */
+  function loadTextures() {
+    return Promise.all(plates.map(p => p.img.decode().then(() => p.img))).then(images => {
+      images.forEach((im, i) => {
+        gl.activeTexture(gl.TEXTURE0 + i);
+        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      });
+    });
+  }
+  function sizeCanvas() {
+    if (!gl) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+  }
+  function drawGL() {
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(loc.res, canvas.width, canvas.height);
+    gl.uniform2f(loc.focus, fx * W * dpr, (H - fy * H - pan) * dpr);
+    gl.uniform1f(loc.side, side * dpr);
+    gl.uniform1f(loc.T, T);
+    gl.uniform1f(loc.R, CONFIG.ratio);
+    gl.uniform3f(loc.light, mouse.x * dpr, (H - mouse.y) * dpr, mouse.k);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  function proveGL() {
+    const px = new Uint8Array(4);
+    gl.readPixels(canvas.width >> 1, canvas.height >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    return px[0] + px[1] + px[2] > 30;
+  }
+  function useGL(on) {
+    glOn = on;
+    root.classList.toggle('gl-on', on);
+    if (!on) plates.forEach(p => { p.shown = !p.shown; });   /* force the CSS plates to be re-placed */
+    kick();
+  }
+
+  /* Scroll position -> camera. r runs 0..4 across the sections (with holds); reduced motion snaps it to
+     whole sections. T is the camera distance, starting a little back from P1. */
+  function settle() {
+    const live = progress();
+    const r = reduce.matches ? Math.round(live) : live;
+    const last = CONFIG.count - 1;
+    T = start + r * (last - start) / last;
+    pan = tilt(r);
+  }
+
+  /* One frame, only when something moved. */
+  let raf = 0, T = 0;
+  function frame() {
+    raf = 0;
+    settle();
+    place(T);
+    if (glOn) {
+      const target = mouse.on;
+      mouse.k += (target - mouse.k) * 0.12;
+      mouse.x += (mouse.tx - mouse.x) * 0.18;
+      mouse.y += (mouse.ty - mouse.y) * 0.18;
+      drawGL();
+      if (Math.abs(target - mouse.k) > 0.004 || Math.abs(mouse.tx - mouse.x) + Math.abs(mouse.ty - mouse.y) > 0.5) kick();
+    }
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+
+  window.addEventListener('scroll', kick, { passive: true });
+  window.addEventListener('resize', () => { layout(); sizeCanvas(); kick(); });
+  window.addEventListener('load', () => { measure(); kick(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); kick(); });
+  if ('ResizeObserver' in window) new ResizeObserver(() => { measure(); kick(); }).observe(document.querySelector('main'));
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    window.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      if (!mouse.on && mouse.k < 0.01) { mouse.x = e.clientX; mouse.y = e.clientY; }
+      mouse.tx = e.clientX; mouse.ty = e.clientY; mouse.on = 1; kick();
+    }, { passive: true });
+    document.addEventListener('mouseout', e => { if (!e.relatedTarget) { mouse.on = 0; kick(); } });
+    window.addEventListener('blur', () => { mouse.on = 0; kick(); });
+  }
+
+  layout();
+  kick();
+
+  if (!reduce.matches && !params.has('nogl')) {
+    try {
+      if (setupGL()) {
+        sizeCanvas();
+        loadTextures().then(() => {
+          settle();
+          drawGL();
+          if (proveGL()) useGL(true);
+        }).catch(() => {});
+        canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); useGL(false); });
+      }
+    } catch (err) { gl = null; }
+  }
+})();
+</script>
+</body>
+</html>
