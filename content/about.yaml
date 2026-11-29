@@ -1,0 +1,25 @@
+# Words from pages-copy.md (WRITE, 29 Nov), split into one beat per view through the window.
+# Lines new on 29 Nov (the Egypt and India beats) go through check_draft before publishing; see pages-copy-brief.md.
+h1: Before you bet on someone, you want to know what they do when it breaks.
+beats:
+  - view: geneva
+    text: "I'm Vishal. Marketer first. I did my Master's in International Management at Geneva Business School and worked on AI for Good in Geneva."
+  - view: egypt
+    text: "I worked in Egypt, getting brands in front of people."
+  - view: india
+    text: "Then India, and the same work. For a year I ran marketing for an Australian recruitment-tech platform, reaching more than 50,000 recruitment professionals."
+  - view: old-city
+    text: "Then AI started doing real work. In March I left a steady job to build with it full time. Now I run two companies from one desk in Ahmedabad: The Morning Beer for storefront websites and ads, and MorningLabs AI for the systems a business uses every day."
+know_title: What I know.
+know:
+  - {text: "WhatsApp, and the agents that answer customers on it.", see: [solar-vista, lights-store]}
+  - {text: "Storefronts and ads that sell.", see: [lights-store]}
+  - {text: "Keeping AI safe once it's live.", see: [chatbot, lights-store]}
+  - {text: "How AI engines decide who to recommend.", see: [ai-engines]}
+  - {text: "Film and content, made in an evening when it has to be.", see: [promo]}
+how_title: How I work.
+how:
+  - "I test it myself before your customers do. The parcel slip was caught in my own test."
+  - "I'll tell you what you shouldn't automate at all."
+  - "When something breaks after launch, I'm the one fixing it that day."
+close: Still scared some days. Building anyway.

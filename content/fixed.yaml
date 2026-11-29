@@ -1,0 +1,83 @@
+# Words from C:/Shared Brain/Jobs/2026-10-31-strategy-vishal-personal-site/pages-copy.md (WRITE, 29 Nov).
+# Entry n lights window n in the art's windows.json (numbered in story order).
+h1: You've explained this problem to three people. It's still a problem.
+lede: 'These fell between jobs: part marketing, part tech, part paperwork. They landed on my desk, and they got done.'
+end: Got something that isn't anyone's job?
+entries:
+- id: solar-vista
+  title: 'Solar Vista: a sales desk for solar panels'
+  problem: Every lead, quote and order lived on one WhatsApp phone.
+  rows:
+  - label: What we did
+    text: Built a desk for the chats, leads, sales pipeline, stock and tasks, on WhatsApp's official business system.
+  - label: Then
+    text: Meta wouldn't connect the number until it had verified my company, and my company's website was an empty page. I filed the papers, had a proper site up the next day and wrote the app review.
+  - label: Where it stands
+    text: 'Approved on 10 November, live on the 22nd. The first real enquiry became a lead that day. Two days later we found three problems on the live desk: a bug that could lose a customer''s photo, storage
+      close to running out, and a screen that looked cheap. All three were fixed the same day.'
+- id: lights-store
+  title: An online lights store
+  problem: They wanted to sell direct, with cash on delivery, part prepayment that changes by state, and a discount that grows with the cart.
+  rows:
+  - label: What we did
+    text: Built the store. It launched and made real sales.
+  - label: Then
+    text: The WhatsApp agent that confirms orders started answering half a question. Customers send three short messages in a row, and it replied after the first. Now it waits for them to finish.
+  - label: Then
+    text: WhatsApp started charging for replies, on the owner's card, from 1 October. I worked out what that meant for him and suggested one message per reply. He made the call.
+  - label: Then
+    text: In my own test, the live agent told a customer they could open the parcel before paying. The store doesn't allow that. A block was ready the same day, in English, Hinglish and Hindi script. It's live now.
+- id: chatbot
+  title: A chatbot that wouldn't leak. Before my company.
+  problem: Someone tried to talk a service firm's website chatbot into handing over its backend data.
+  rows:
+  - label: What I did
+    text: I had built it expecting exactly that. It refused, and it kept running.
+- id: launch-film
+  title: A launch film in two languages
+  problem: A company going public needed its launch film in Hindi and English, with voice-over.
+  rows:
+  - label: Where it stands
+    text: Delivered.
+- id: diwali
+  title: Diwali cards by Thursday
+  problem: I wanted Diwali cards that weren't generic, printed by Thursday and handed over on Friday.
+  rows:
+  - label: What I did
+    text: Each card's QR code opens a page where a sparkler writes the person's name. One was in Gujarati, for a friend's parents. Built overnight.
+  - label: Where it stands
+    text: The first test on a real phone was shaky. Forty minutes later it was steady.
+- id: our-site
+  title: Our own website
+  problem: <a href="https://morninglabsai.com/" target="_blank" rel="noopener">morninglabsai.com</a> read like every other AI agency.
+  rows:
+  - label: What we did
+    text: Rebuilt it from scratch, sixteen pages, with a preview live the same day.
+  - label: Where it stands
+    text: A full audit later went from 33 problems to none.
+- id: ai-engines
+  title: Why AI engines name some businesses and not others
+  problem: When someone asks ChatGPT for a recommendation, who gets named, and why?
+  rows:
+  - label: What we did
+    text: Measured it with 13 questions and published the <a href="https://github.com/Morninglabsai/aeo-citation-harness" target="_blank" rel="noopener">test kit</a>, free, so anyone can run it on their
+      own business.
+  - label: What we found
+    text: Being mentioned on other sites, and answering precisely, counted for more than domain authority.
+- id: php-flaw
+  title: A critical flaw in PHP
+  problem: On 21 October a critical flaw in PHP went public, and site owners didn't know whether they were exposed.
+  rows:
+  - label: What we did
+    text: Checked our own four sites first, then published <a href="https://morninglabsai.com/resources/php2shell-what-marketers-and-store-owners-should-check" target="_blank" rel="noopener">a plain check</a>
+      anyone could follow.
+  - label: Where it stands
+    text: Published on 23 October.
+- id: promo
+  title: A promo, in one evening
+  problem: Our promo film didn't explain what we do.
+  rows:
+  - label: What we did
+    text: A plan at 18:16, the finished film at 21:52, a new ending by 22:39 and captions by 23:08.
+  - label: Where it stands
+    text: Posted the next morning.

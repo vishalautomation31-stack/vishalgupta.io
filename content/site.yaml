@@ -1,0 +1,9 @@
+# Site-wide settings. booking_url: his booking link once he sends it; empty means every booking button opens LinkedIn.
+booking_url: ""
+linkedin: https://www.linkedin.com/in/aivishalgupta/
+medium: https://medium.com/@MorningLabsAI
+nav:
+  - {label: "What I've fixed", path: "fixed/"}
+  - {label: "Writing", path: "writing/"}
+  - {label: "Resources", path: "resources/"}
+  - {label: "About", path: "about/"}

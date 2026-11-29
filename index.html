@@ -68,6 +68,8 @@ a{color:inherit}
   background:linear-gradient(180deg,rgba(var(--paper),.92),rgba(var(--paper),.6) 60%,rgba(var(--paper),0))}
 .top .name{font-weight:800;font-size:15px;letter-spacing:.01em;text-decoration:none}
 .top nav{display:flex;align-items:center;gap:24px;font-size:14.5px;font-weight:600}
+.top .links{display:flex;align-items:center;gap:24px}
+.menu-btn{display:none;font:inherit;font-weight:700;font-size:14px;line-height:1;border:1.5px solid rgba(18,17,22,.3);background:rgba(var(--paper),.7);color:var(--ink);border-radius:999px;padding:10px 14px;cursor:pointer}
 .top nav a.link{text-decoration:none;opacity:.82}
 .top nav a.link:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
 
@@ -127,7 +129,12 @@ footer{margin-top:40px;font-size:13px;color:var(--slate)}
 @media (max-width:760px){
   body{font-size:16px}
   .top{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
-  .top nav a.link{display:none}
+  .top nav{gap:10px}
+  .menu-btn{display:inline-flex}
+  .top .links{display:none}
+  .top.open .links{display:flex;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;
+    background:rgba(var(--paper),.98);padding:6px max(18px,env(safe-area-inset-left,0px)) 14px;border-bottom:1px solid rgba(18,17,22,.14);box-shadow:0 18px 30px -20px rgba(18,17,22,.4)}
+  .top.open .links a.link{display:block;padding:13px 0;font-size:17px;opacity:1;border-bottom:1px solid rgba(18,17,22,.14)}
   h1{font-size:clamp(33px,9vw,42px)}
   h2{font-size:clamp(32px,8.4vw,40px);margin-bottom:16px}
   .lede{font-size:16.5px;margin-top:16px}
@@ -163,10 +170,14 @@ footer{margin-top:40px;font-size:13px;color:var(--slate)}
 
 <header class="top">
   <a class="name" href="#desk">Vishal Gupta</a>
-  <nav aria-label="Sections">
-    <a class="link" href="#run">What I run</a>
-    <a class="link" href="#call">The free call</a>
-    <a class="link" href="#writing">Writing</a>
+  <nav aria-label="Pages">
+    <span class="links" id="menu">
+      <a class="link" href="fixed/">What I've fixed</a>
+      <a class="link" href="writing/">Writing</a>
+      <a class="link" href="resources/">Resources</a>
+      <a class="link" href="about/">About</a>
+    </span>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
     <a class="btn primary small" data-book href="https://www.linkedin.com/in/aivishalgupta/" target="_blank" rel="noopener">Book a free call</a>
   </nav>
 </header>
@@ -187,6 +198,7 @@ footer{margin-top:40px;font-size:13px;color:var(--slate)}
     <div class="block">
       <h2 id="h-about">Who's at the desk</h2>
       <p>Marketer first. I studied in Geneva and worked in Switzerland, Egypt and India, getting brands in front of people. Then AI started doing real work, so I left a steady job to build with it full time. Most weeks I'm shipping something new and fixing whatever it broke.</p>
+      <div class="ctas"><a class="btn ghost" href="fixed/">See what I've fixed</a></div>
     </div>
   </section>
 
@@ -239,6 +251,12 @@ footer{margin-top:40px;font-size:13px;color:var(--slate)}
 <script>
 (() => {
   'use strict';
+  /* Phones: the page links sit behind a Menu button. */
+  const mb = document.querySelector('.menu-btn');
+  if (mb) mb.addEventListener('click', () => {
+    const top = mb.closest('.top'), open = !top.classList.contains('open');
+    top.classList.toggle('open', open); mb.setAttribute('aria-expanded', String(open));
+  });
   const params = new URLSearchParams(location.search);
 
   /* Settings. bookingUrl: his link once he sends it; until then every booking button opens his LinkedIn. */

@@ -1,0 +1,23 @@
+# Words from pages-copy.md (WRITE, 29 Nov). Each item sits on the shelf as the object named in `object`
+# (matched to the art's objects.json). Links checked 29 Nov.
+h1: Things you can use without me.
+lede: Checks and tools we made and gave away. Use them on your own business. No call needed.
+items:
+  - id: four-questions
+    object: booklet
+    title: The four questions
+    text: Answer them before any AI calling agent phones your customers.
+    where: On Medium
+    url: https://medium.com/@MorningLabsAI/four-questions-to-answer-before-an-ai-calling-agent-phones-your-customers-339b82b07a23
+  - id: citation-kit
+    object: kit
+    title: The AI citation test kit
+    text: Ask AI engines the questions your buyers ask, and record which businesses they name. Free and open source.
+    where: On GitHub
+    url: https://github.com/Morninglabsai/aeo-citation-harness
+  - id: boring-detector
+    object: magnifier
+    title: The Boring Marketing Detector
+    text: Paste your copy and see which lines a reader is likely to skip.
+    where: Free, on themorningbeer.com
+    url: https://www.themorningbeer.com/tools/boring-detector/
