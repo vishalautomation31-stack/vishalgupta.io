@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://vishalgupta.io/sitemap.xml
+Sitemap: https://vishalautomation31-stack.github.io/vishalgupta.io/sitemap.xml

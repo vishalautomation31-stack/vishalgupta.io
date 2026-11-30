@@ -23,6 +23,8 @@ C = REPO / "content"
 
 site = yaml.safe_load((C / "site.yaml").read_text(encoding="utf-8"))
 BOOK = site.get("booking_url") or site["linkedin"]
+BASE = site.get("base_url", "https://vishalgupta.io/").rstrip("/") + "/"
+PAGES = [("", "Home")] + [(n["path"], n["label"]) for n in site["nav"]]   # the site map, in menu order
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
          '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Manrope:wght@400;500;600;700;800&display=swap">')
@@ -50,13 +52,46 @@ def stamp(path):
     return hashlib.sha1((REPO / path).read_bytes()).hexdigest()[:8]
 
 
-def write(rel, *, title, desc, page, stage, main, data, after_main=False):
+def share_tags(title, desc, path, image):
+    """What a link shows when it is pasted into LinkedIn, WhatsApp or X: title, line, picture and address."""
+    url = BASE + path
+    return (f'<meta property="og:title" content="{escape(title)}">\n'
+            f'<meta property="og:description" content="{escape(desc)}">\n'
+            f'<meta property="og:type" content="website">\n'
+            f'<meta property="og:url" content="{url}">\n'
+            f'<meta property="og:image" content="{BASE}{image}">\n'
+            '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
+            '<meta name="twitter:card" content="summary_large_image">\n'
+            f'<link rel="canonical" href="{url}">')
+
+
+def person_ld():
+    """Who this site is about, for search and AI engines. Every fact here is already said on the pages."""
+    return ('<script type="application/ld+json">' + json.dumps({
+        "@context": "https://schema.org", "@type": "Person", "name": "Vishal Gupta", "url": BASE,
+        "sameAs": [site["linkedin"]],
+        "address": {"@type": "PostalAddress", "addressLocality": "Ahmedabad", "addressCountry": "IN"},
+        "alumniOf": {"@type": "CollegeOrUniversity", "name": "Geneva Business School"},
+        "worksFor": [{"@type": "Organization", "name": "The Morning Beer", "url": "https://www.themorningbeer.com/"},
+                     {"@type": "Organization", "name": "MorningLabs AI", "url": "https://morninglabsai.com/", "sameAs": [site["medium"]]}],
+    }) + '</script>')
+
+
+def foot(prefix):
+    """Every page ends with the whole site map and where else to find him."""
+    links = "".join(f'<a href="{prefix}{p or "./"}">{escape(label)}</a>' for p, label in PAGES)
+    links += f'<a href="{site["linkedin"]}" target="_blank" rel="noopener">LinkedIn</a><a href="{site["medium"]}" target="_blank" rel="noopener">Medium</a>'
+    return f'<footer><nav aria-label="Site">{links}</nav><p>&copy; 2026 Vishal Gupta</p></footer>'
+
+
+def write(rel, *, title, desc, page, stage, main, data, after_main=False, extra_head=""):
     depth = rel.count("/")                      # fixed/index.html -> 1
     nav_root = "../" * depth
     root = "../" * (depth + (1 if DEV else 0))  # css, js and art live at the repo root
     nav = "".join(
         f'<a class="link" href="{nav_root}{n["path"]}"{" aria-current=\"page\"" if rel.startswith(n["path"]) else ""}>{escape(n["label"])}</a>'
         for n in site["nav"])
+    path = rel[:-len("index.html")] if rel.endswith("index.html") else rel
     html = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -64,11 +99,10 @@ def write(rel, *, title, desc, page, stage, main, data, after_main=False):
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{escape(title)}</title>
 <meta name="description" content="{escape(desc)}">
-<meta property="og:title" content="{escape(title)}">
-<meta property="og:description" content="{escape(desc)}">
-<meta property="og:type" content="website">
+{share_tags(title, desc, path, f"assets/share/{page}.jpg")}
 <meta name="theme-color" content="#F7F7F2">
 <link rel="icon" href="data:,">
+{extra_head}
 {FONTS}
 <link rel="stylesheet" href="{root}css/site.css?v={stamp('css/site.css')}">
 </head>
@@ -95,11 +129,11 @@ def write(rel, *, title, desc, page, stage, main, data, after_main=False):
     return rel
 
 
-FOOT = '<footer>&copy; 2026 Vishal Gupta</footer>'
+FOOT = foot("../")
 
 
-def end_block(line):
-    return (f'<section class="stop" data-sec="end"><div class="block"><p class="display">{escape(line)}</p>'
+def end_block(line, cls="stop"):
+    return (f'<section class="{cls}" data-sec="end"><div class="block"><p class="display">{escape(line)}</p>'
             f'<div class="cta"><a class="btn" href="{BOOK}" target="_blank" rel="noopener">Book a free call</a></div>{FOOT}</div></section>')
 
 
@@ -120,13 +154,14 @@ def build_fixed():
              '<img src="{art}/dark.jpg" alt="" width="2048" height="2048" decoding="async" fetchpriority="high">'
              + "".join(layers) + '</div><div class="scrim"></div></div>')
     parts = [f'<section class="stop" data-sec="intro"><div class="block"><h1>{escape(f["h1"])}</h1><p class="lede">{escape(f["lede"])}</p></div></section>']
+    n = len(f["entries"])
     for i, e in enumerate(f["entries"]):
         rows = "".join(f'<p><span class="lab">{escape(r["label"])}</span>{r["text"]}</p>' for r in e["rows"])
         parts.append(f'<section class="stop fix" data-sec="fix" data-win="{i}" id="{e["id"]}"><div class="block">'
-                     f'<h2><span class="n">{i + 1}</span>{escape(e["title"])}</h2><p class="problem">{e["problem"]}</p>{rows}</div></section>')
+                     f'<h2><span class="n" aria-hidden="true">{i + 1:02d}/{n:02d}</span>{escape(e["title"])}</h2><p class="problem">{e["problem"]}</p>{rows}</div></section>')
     parts.append(end_block(f["end"]))
     data = {"windows": [{"cx": w["x"] + w["w"] / 2, "cy": w["y"] + w["h"] / 2} for w in wins],
-            "overview": g["overview"], "zoom": g.get("zoom", 1.65)}
+            "overview": g["overview"], "zoom": g.get("zoom", 1.08), "zoomTall": g.get("zoomTall", 1.25)}
     return write("fixed/index.html", title="What I've fixed · Vishal Gupta", desc=f["lede"], page="fixed",
                  stage=stage, main="\n".join(parts), data=data)
 
@@ -165,6 +200,7 @@ def build_writing():
              '</div></div><div class="scrim"></div></div>')
     main = (f'<section class="stop" data-sec="intro"><div class="block"><h1>{escape(w["h1"])}</h1><p class="lede">{escape(w["lede"])}</p></div></section>'
             '<section class="stop" data-sec="list" aria-hidden="true"></section>'
+            # only the footer here: a closing line would sit over the notebook page on phones
             f'<section class="stop fit" data-sec="end"><div class="block">{FOOT}</div></section>')
     data = {"overview": g["overview"], "notebook": nb, "page": g["page"], "focus": g["focus"], "zoom": g["zoom"], "zoomTall": g.get("zoomTall", g["zoom"])}
     return write("writing/index.html", title="Writing · Vishal Gupta", desc=w["lede"], page="writing",
@@ -174,7 +210,7 @@ def build_writing():
 def build_post(p):
     body = markdown.markdown(p["body"], extensions=["extra", "smarty"])
     main = (f'<section class="stop fit" data-sec="post"><div class="block"><p class="lab">{escape(p.get("shown", ""))}</p>'
-            f'<h1>{escape(p["title"])}</h1><div class="post">{body}</div>{FOOT}</div></section>')
+            f'<h1>{escape(p["title"])}</h1><div class="post">{body}</div>{foot("../../")}</div></section>')
     write(f'writing/{p["slug"]}/index.html', title=f'{p["title"]} · Vishal Gupta', desc=p.get("summary", p["title"]),
           page="writing", stage=('<div class="stage" aria-hidden="true" style="--stage-bg:#151629"><div class="plate" id="plate">'
                                  '<img src="{art}/ambient.jpg" alt=""><img class="layer lamp-lit" src="{art}/lit.jpg" alt=""></div>'
@@ -202,6 +238,7 @@ def build_resources():
 
 def build_about():
     a, g = load("about.yaml"), geometry("about")
+    short = {e["id"]: e.get("short", e["title"]) for e in load("fixed.yaml")["entries"]}
     stage = ('<div class="stage" aria-hidden="true" style="--stage-bg:#968eb5"><div class="plate" id="plate">'
              f'<div class="pano" style="width:{g["places"] * 100}%"><img src="{{art}}/panorama.jpg" alt="" decoding="async" fetchpriority="high"></div>'
              '<img class="layer" src="{art}/frame.webp" alt="" decoding="async">'
@@ -213,9 +250,10 @@ def build_about():
         h1 = f'<h1>{escape(a["h1"])}</h1>' if i == 0 else ""
         cls = "lede" if i == 0 else "display-s"
         parts.append(f'<section class="stop" data-sec="beat" data-view="{b["view"]}"><div class="block">{h1}<p class="{cls}">{escape(b["text"])}</p></div></section>')
-    know = "".join(
-        f'<li>{escape(k["text"])} ' + ", ".join(f'<a href="../fixed/#{s}">{escape(s.replace("-", " "))}</a>' for s in k["see"]) + "</li>"
-        for k in a["know"])
+    def see(ids):
+        links = [f'<a href="../fixed/#{s}">{escape(short[s])}</a>' for s in ids]
+        return "See " + (", ".join(links[:-1]) + " and " + links[-1] if len(links) > 1 else links[0]) + "."
+    know = "".join(f'<li>{escape(k["text"])} {see(k["see"])}</li>' for k in a["know"])
     how = "".join(f"<li>{escape(h)}</li>" for h in a["how"])
     parts.append(f'<section class="stop" data-sec="know" data-view="{a["beats"][-1]["view"]}"><div class="block">'
                  f'<h2 class="lab">{escape(a["know_title"])}</h2><ul class="know">{know}</ul>'
@@ -225,9 +263,37 @@ def build_about():
                  f'<a class="btn quiet" href="../fixed/">See what I&#39;ve fixed</a></div>{FOOT}</div></section>')
     data = {"places": g["places"], "tints": g["tints"], "overview": g["overview"], "fit": g.get("fit", {"w": 0.82, "h": 0.9})}
     return write("about/index.html", title="About · Vishal Gupta", desc=a["beats"][0]["text"], page="about",
-                 stage=stage, main="\n".join(parts), data=data)
+                 stage=stage, main="\n".join(parts), data=data, extra_head=person_ld())
+
+
+def build_home_head():
+    """Home is hand-made; only the block between its seo markers is written here, so the address lives in one place."""
+    home = REPO / "index.html"
+    s = home.read_text(encoding="utf-8")
+    start, end = "<!-- seo:start -->", "<!-- seo:end -->"
+    if start not in s:
+        return None
+    title = re.search(r"<title>(.*?)</title>", s).group(1)
+    desc = re.search(r'<meta name="description" content="(.*?)">', s).group(1)
+    block = f"{start}\n{share_tags(title, desc, '', 'assets/og.jpg')}\n{person_ld()}\n{end}"
+    s = re.sub(re.escape(start) + r".*?" + re.escape(end), lambda m: block, s, flags=re.S)
+    home.write_text(s, encoding="utf-8")
+    return "index.html (head)"
+
+
+def build_sitemap():
+    """sitemap.xml lists every page at the address the site is served from; robots.txt points to it."""
+    import datetime
+    today = datetime.date.today().isoformat()
+    urls = "".join(f"  <url><loc>{BASE}{p}</loc><lastmod>{today}</lastmod></url>\n" for p, _ in PAGES)
+    (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                     + urls + "</urlset>\n", encoding="utf-8")
+    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n", encoding="utf-8")
+    return "sitemap.xml, robots.txt"
 
 
 if __name__ == "__main__":
-    built = [build_fixed(), build_writing(), build_resources(), build_about()]
-    print(("DEV build into _dev/: " if DEV else "built: ") + ", ".join(built))
+    built = [build_fixed(), build_writing(), build_resources(), build_about(), build_sitemap()]
+    if not DEV:
+        built.append(build_home_head())
+    print(("DEV build into _dev/: " if DEV else "built: ") + ", ".join(b for b in built if b))

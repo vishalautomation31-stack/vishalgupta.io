@@ -19,19 +19,22 @@
 
     function layout() {
       W = stage.clientWidth; H = stage.clientHeight;
+      /* The smallest plate width that covers the screen wherever the camera points. */
+      base = Math.max(W, H / aspect) * (opts.slack || 1.12);
       if (tall.matches) {
-        fx = 0.5; fy = opts.tallFocus || 0.66;
+        fx = 0.5;
         stage.style.removeProperty('--colR');
+        /* Optional: on phones a page may show its whole painting instead of covering the screen (What I've fixed). */
+        if (opts.fitTall) base = opts.fitTall(W, H);
+        fy = typeof opts.tallFocus === 'function' ? opts.tallFocus(W, H, base) : (opts.tallFocus || 0.66);
       } else {
         const block = document.querySelector('.block');
         const colR = block ? block.getBoundingClientRect().right : W * 0.45;
         fx = Math.min(0.76, Math.max(0.5, (colR + (W - colR) / 2) / W)); fy = 0.5;
         stage.style.setProperty('--colR', Math.round(colR) + 'px');
+        /* Optional: on wide screens a page may shrink its painting to fit beside the words (About, What I've fixed). */
+        if (opts.fit) base = Math.min(base, opts.fit(W, H, fx * W));
       }
-      /* The smallest plate width that covers the screen wherever the camera points. */
-      base = Math.max(W, H / aspect) * (opts.slack || 1.12);
-      /* Optional: on wide screens a page may shrink its painting to fit beside the words (About's window). */
-      if (opts.fit && !tall.matches) base = Math.min(base, opts.fit(W, H, fx * W));
       plate.style.width = base + 'px';
       plate.style.height = base * aspect + 'px';
       pick(); kick();
@@ -67,9 +70,12 @@
         goal.u = s0.u + (s1.u - s0.u) * f; goal.v = s0.v + (s1.v - s0.v) * f;
         goal.z = (s0.z || 1) + ((s1.z || 1) - (s0.z || 1)) * f;
       }
-      if (a !== active) {
+      if (a !== active || opts.pose) {
+        const changed = a !== active;
         active = a;
-        if (!opts.continuous) { const s = sections[a]; goal.u = s.u; goal.v = s.v; goal.z = s.z || 1; }
+        /* opts.pose(i, tall) may give a different camera pose per screen shape; otherwise the section's own. */
+        if (!opts.continuous) { const s = opts.pose ? opts.pose(a, tall.matches) : sections[a]; goal.u = s.u; goal.v = s.v; goal.z = s.z || 1; }
+        if (!changed) return;
         if (opts.onSection) opts.onSection(a);
       }
     }

@@ -1,5 +1,7 @@
 # Site-wide settings. booking_url: his booking link once he sends it; empty means every booking button opens LinkedIn.
 booking_url: ""
+# base_url: where the site is served. Switch to https://vishalgupta.io/ once the DNS is done, then rebuild.
+base_url: https://vishalautomation31-stack.github.io/vishalgupta.io/
 linkedin: https://www.linkedin.com/in/aivishalgupta/
 medium: https://medium.com/@MorningLabsAI
 nav:

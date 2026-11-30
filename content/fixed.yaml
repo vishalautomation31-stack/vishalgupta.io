@@ -5,6 +5,7 @@ lede: 'These fell between jobs: part marketing, part tech, part paperwork. They 
 end: Got something that isn't anyone's job?
 entries:
 - id: solar-vista
+  short: Solar Vista
   title: 'Solar Vista: a sales desk for solar panels'
   problem: Every lead, quote and order lived on one WhatsApp phone.
   rows:
@@ -16,6 +17,7 @@ entries:
     text: 'Approved on 10 November, live on the 22nd. The first real enquiry became a lead that day. Two days later we found three problems on the live desk: a bug that could lose a customer''s photo, storage
       close to running out, and a screen that looked cheap. All three were fixed the same day.'
 - id: lights-store
+  short: the lights store
   title: An online lights store
   problem: They wanted to sell direct, with cash on delivery, part prepayment that changes by state, and a discount that grows with the cart.
   rows:
@@ -28,18 +30,21 @@ entries:
   - label: Then
     text: In my own test, the live agent told a customer they could open the parcel before paying. The store doesn't allow that. A block was ready the same day, in English, Hinglish and Hindi script. It's live now.
 - id: chatbot
+  short: the chatbot
   title: A chatbot that wouldn't leak. Before my company.
   problem: Someone tried to talk a service firm's website chatbot into handing over its backend data.
   rows:
   - label: What I did
     text: I had built it expecting exactly that. It refused, and it kept running.
 - id: launch-film
+  short: the launch film
   title: A launch film in two languages
   problem: A company going public needed its launch film in Hindi and English, with voice-over.
   rows:
   - label: Where it stands
     text: Delivered.
 - id: diwali
+  short: the Diwali cards
   title: Diwali cards by Thursday
   problem: I wanted Diwali cards that weren't generic, printed by Thursday and handed over on Friday.
   rows:
@@ -48,6 +53,7 @@ entries:
   - label: Where it stands
     text: The first test on a real phone was shaky. Forty minutes later it was steady.
 - id: our-site
+  short: our website
   title: Our own website
   problem: <a href="https://morninglabsai.com/" target="_blank" rel="noopener">morninglabsai.com</a> read like every other AI agency.
   rows:
@@ -56,6 +62,7 @@ entries:
   - label: Where it stands
     text: A full audit later went from 33 problems to none.
 - id: ai-engines
+  short: the AI engines test
   title: Why AI engines name some businesses and not others
   problem: When someone asks ChatGPT for a recommendation, who gets named, and why?
   rows:
@@ -65,6 +72,7 @@ entries:
   - label: What we found
     text: Being mentioned on other sites, and answering precisely, counted for more than domain authority.
 - id: php-flaw
+  short: the PHP check
   title: A critical flaw in PHP
   problem: On 21 October a critical flaw in PHP went public, and site owners didn't know whether they were exposed.
   rows:
@@ -74,6 +82,7 @@ entries:
   - label: Where it stands
     text: Published on 23 October.
 - id: promo
+  short: the promo film
   title: A promo, in one evening
   problem: Our promo film didn't explain what we do.
   rows:

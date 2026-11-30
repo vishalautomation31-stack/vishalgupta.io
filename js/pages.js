@@ -14,7 +14,6 @@
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const secs = Array.from(document.querySelectorAll('[data-sec]'));
   const over = data.overview;
-  const at = (el, p) => (p && !reduce ? { el: el, u: p.cx, v: p.cy, z: data.zoom } : { el: el, u: over.u, v: over.v, z: 1 });
 
   /* What I've fixed: the old city at dusk. Window n lights when story n reaches the middle of the screen;
      the ones before it stay lit, and at the end every window is lit. Scrolling back turns them off again. */
@@ -22,9 +21,20 @@
     const lits = Array.from(plate.querySelectorAll('.win-lit'));
     const glows = Array.from(plate.querySelectorAll('.win-glow'));
     const light = n => lits.forEach((l, i) => { const on = i < n; l.classList.toggle('on', on); glows[i].classList.toggle('on', on); });
+    /* The whole city stays in view and is never enlarged much past what the painting holds: on wide screens it
+       fills the height beside the words, on phones it spans the width at the foot of the screen under its own sky.
+       A story only leans the camera a little toward its window, anchored there, so no edge ever opens up. */
+    const lean = (w, z) => ({ u: w.cx - (w.cx - 0.5) / z, v: w.cy - (w.cy - 0.5) / z, z: z });
     Stage({
-      plate: plate, aspect: 1, tallFocus: 0.68,
-      sections: secs.map(el => at(el, el.dataset.win !== undefined ? data.windows[+el.dataset.win] : null)),
+      plate: plate, aspect: 1,
+      fit: (W, H, cx) => Math.max(H, W - (2 * cx - W) + 160),
+      fitTall: W => W,
+      tallFocus: (W, H, S) => 1 - 0.5 * S / H,
+      sections: secs.map(el => ({ el: el, u: 0.5, v: 0.5, z: 1 })),
+      pose: (i, isTall) => {
+        const w = secs[i].dataset.win !== undefined ? data.windows[+secs[i].dataset.win] : null;
+        return w && !reduce ? lean(w, isTall ? data.zoomTall : data.zoom) : { u: 0.5, v: 0.5, z: 1 };
+      },
       onSection: a => {
         const el = secs[a];
         if (reduce || el.dataset.sec === 'end') return light(lits.length);
@@ -57,7 +67,7 @@
       sheet.style.transform = homography(800, 1040, q);
     };
     const st = Stage({
-      plate: plate, aspect: 1, tallFocus: 0.62, continuous: true,
+      plate: plate, aspect: 1, tallFocus: 0.56, continuous: true,
       sections: secs.map(el => el.dataset.sec === 'list' || el.dataset.sec === 'end'
         ? { el: el, u: nb.x + nb.w * data.focus[0], v: nb.y + nb.h * data.focus[1],
             z: reduce ? 1 : (window.matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5)').matches ? (data.zoomTall || data.zoom) : data.zoom) }
