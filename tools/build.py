@@ -116,7 +116,7 @@ def build_fixed():
             f'<a class="win-hit" href="#{e["id"]}" tabindex="-1" style="left:{pct(w["x"] - 0.012)};top:{pct(w["y"] - 0.012)};'
             f'width:{pct(w["w"] + 0.024)};height:{pct(w["h"] + 0.024)}"></a>')
     stage = ('<div class="stage" aria-hidden="true" style="--stage-bg:#2a2b4d"><div class="plate" id="plate">'
-             '<img src="{art}/dark.jpg" alt="" width="1600" height="1600" decoding="async" fetchpriority="high">'
+             '<img src="{art}/dark.jpg" alt="" width="2048" height="2048" decoding="async" fetchpriority="high">'
              + "".join(layers) + '</div><div class="scrim"></div></div>')
     parts = [f'<section class="stop" data-sec="intro"><div class="block"><h1>{escape(f["h1"])}</h1><p class="lede">{escape(f["lede"])}</p></div></section>']
     for i, e in enumerate(f["entries"]):

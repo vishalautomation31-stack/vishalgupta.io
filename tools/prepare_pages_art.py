@@ -58,10 +58,10 @@ def save(page, geo):
 def fixed():
     d, o = SRC / "fixed", OUT / "fixed"; o.mkdir(parents=True, exist_ok=True)
     W, H = Image.open(d / "fixed-dark.png").size
-    jpg(d / "fixed-dark.png", o / "dark.jpg", (1600, 1600)); jpg(d / "fixed-lit.png", o / "lit.jpg", (1600, 1600))
+    jpg(d / "fixed-dark.png", o / "dark.jpg", (2048, 2048)); jpg(d / "fixed-lit.png", o / "lit.jpg", (2048, 2048))
     wins = [frac(r, W, H) for r in rect_list(json.loads((d / "fixed-windows.json").read_text(encoding="utf-8")))][:9]
     xs = [w["x"] for w in wins] + [w["x"] + w["w"] for w in wins]; ys = [w["y"] for w in wins] + [w["y"] + w["h"] for w in wins]
-    save("fixed", {"windows": wins, "overview": {"u": (min(xs) + max(xs)) / 2, "v": (min(ys) + max(ys)) / 2}, "zoom": 1.65})
+    save("fixed", {"windows": wins, "overview": {"u": (min(xs) + max(xs)) / 2, "v": (min(ys) + max(ys)) / 2}, "zoom": 1.25})
     print(f"fixed: {len(wins)} windows; dark/lit edge drift {drift(d / 'fixed-dark.png', d / 'fixed-lit.png'):.2f}")
 
 
