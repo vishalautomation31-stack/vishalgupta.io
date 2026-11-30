@@ -21,6 +21,9 @@
     const lits = Array.from(plate.querySelectorAll('.win-lit'));
     const glows = Array.from(plate.querySelectorAll('.win-glow'));
     const light = n => lits.forEach((l, i) => { const on = i < n; l.classList.toggle('on', on); glows[i].classList.toggle('on', on); });
+    /* The lit city comes in two sizes: the big one only where it is drawn large on a sharp screen. */
+    const bigLit = !window.matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5)').matches && window.devicePixelRatio > 1.4;
+    lits.forEach(l => { l.style.backgroundImage = 'url(' + (bigLit ? data.lit.big : data.lit.small) + ')'; });
     /* The whole city stays in view and is never enlarged much past what the painting holds: on wide screens it
        fills the height beside the words, on phones it spans the width at the foot of the screen under its own sky.
        A story only leans the camera a little toward its window, anchored there, so no edge ever opens up. */

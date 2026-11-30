@@ -4,6 +4,8 @@
 
 Writing: notebook close-up + page corners. Resources: tighter shelf, tools at shelf scale, hero close-ups.
 About: the joined panorama. Prints what it wrote and what it is still waiting for.
+
+After running this, run tools/upscale_art.py: it replaces the image files written here with the 2x upscaled ones.
 """
 import json
 import sys

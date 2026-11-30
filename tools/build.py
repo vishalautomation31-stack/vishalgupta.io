@@ -117,7 +117,7 @@ def write(rel, *, title, desc, page, stage, main, data, after_main=False, extra_
 {main}
 </main>
 {stage.replace("{art}", root + ART + "/" + page) if after_main else ""}
-<script type="application/json" id="page-data">{json.dumps(data)}</script>
+<script type="application/json" id="page-data">{json.dumps(data).replace("{art}", root + ART + "/" + page)}</script>
 <script src="{root}js/stage.js?v={stamp('js/stage.js')}"></script>
 <script src="{root}js/pages.js?v={stamp('js/pages.js')}"></script>
 </body>
@@ -145,13 +145,14 @@ def build_fixed():
         X, Y, Dw, Dh = w["x"] - px, w["y"] - py, w["w"] + 2 * px, w["h"] + 2 * py
         layers.append(
             f'<div class="win-lit" style="left:{pct(X)};top:{pct(Y)};width:{pct(Dw)};height:{pct(Dh)};'
-            f'background-image:url({{art}}/lit.jpg);background-size:{100 / Dw:.3f}% {100 / Dh:.3f}%;'
+            f'background-size:{100 / Dw:.3f}% {100 / Dh:.3f}%;'
             f'background-position:{X / (1 - Dw) * 100:.3f}% {Y / (1 - Dh) * 100:.3f}%"></div>'
             f'<div class="win-glow" style="left:{pct(w["x"] - w["w"])};top:{pct(w["y"] - w["h"] * 0.7)};width:{pct(w["w"] * 3)};height:{pct(w["h"] * 2.4)}"></div>'
             f'<a class="win-hit" href="#{e["id"]}" tabindex="-1" style="left:{pct(w["x"] - 0.012)};top:{pct(w["y"] - 0.012)};'
             f'width:{pct(w["w"] + 0.024)};height:{pct(w["h"] + 0.024)}"></a>')
     stage = ('<div class="stage" aria-hidden="true" style="--stage-bg:#2a2b4d"><div class="plate" id="plate">'
-             '<img src="{art}/dark.jpg" alt="" width="2048" height="2048" decoding="async" fetchpriority="high">'
+             '<img src="{art}/dark.jpg" srcset="{art}/dark-1280.jpg 1280w, {art}/dark.jpg 2560w" '
+             'sizes="(max-width: 760px) 100vw, (max-aspect-ratio: 4/5) 100vw, 72vw" alt="" width="2560" height="2560" decoding="async" fetchpriority="high">'
              + "".join(layers) + '</div><div class="scrim"></div></div>')
     parts = [f'<section class="stop" data-sec="intro"><div class="block"><h1>{escape(f["h1"])}</h1><p class="lede">{escape(f["lede"])}</p></div></section>']
     n = len(f["entries"])
@@ -161,7 +162,8 @@ def build_fixed():
                      f'<h2><span class="n" aria-hidden="true">{i + 1:02d}/{n:02d}</span>{escape(e["title"])}</h2><p class="problem">{e["problem"]}</p>{rows}</div></section>')
     parts.append(end_block(f["end"]))
     data = {"windows": [{"cx": w["x"] + w["w"] / 2, "cy": w["y"] + w["h"] / 2} for w in wins],
-            "overview": g["overview"], "zoom": g.get("zoom", 1.08), "zoomTall": g.get("zoomTall", 1.25)}
+            "overview": g["overview"], "zoom": g.get("zoom", 1.08), "zoomTall": g.get("zoomTall", 1.25),
+            "lit": {"small": "{art}/lit-1280.jpg", "big": "{art}/lit.jpg"}}   # pages.js picks one by screen
     return write("fixed/index.html", title="What I've fixed · Vishal Gupta", desc=f["lede"], page="fixed",
                  stage=stage, main="\n".join(parts), data=data)
 
@@ -191,8 +193,8 @@ def build_writing():
     nb = g["notebook"]
     # The painting comes after the words in reading order: the pieces on the notebook page are the real list.
     stage = ('<div class="stage" style="--stage-bg:#151629"><div class="plate" id="plate">'
-             '<img src="{art}/ambient.jpg" alt="" width="1600" height="1600" decoding="async" fetchpriority="high">'
-             '<img class="layer lamp" src="{art}/lit.jpg" alt="" width="1600" height="1600" decoding="async">'
+             '<img src="{art}/ambient.jpg" alt="" width="2560" height="2560" decoding="async" fetchpriority="high">'
+             '<img class="layer lamp" src="{art}/lit.jpg" alt="" width="2560" height="2560" decoding="async">'
              f'<div class="nb" style="left:{pct(nb["x"])};top:{pct(nb["y"])};width:{pct(nb["w"])};height:{pct(nb["h"])}">'
              '<img class="nb-img" src="{art}/notebook.jpg" alt="" decoding="async">'
              f'<div class="sheet"><ul aria-label="{escape(w["h1"])}">{"".join(items)}</ul>'
@@ -223,7 +225,7 @@ def build_resources():
     objs = "".join(f'<img class="obj layer" data-obj="{name}" src="{{art}}/{name}.webp" alt="" decoding="async">' for name in g["objects"])
     heroes = "".join(f'<img class="hero" data-obj="{name}" src="{{art}}/{name}-hero.webp" alt="" decoding="async">' for name in g["objects"])
     stage = ('<div class="stage" aria-hidden="true" style="--stage-bg:#cbb8d8"><div class="plate" id="plate">'
-             '<img src="{art}/shelf.jpg" alt="" width="1920" height="1080" decoding="async" fetchpriority="high">'
+             '<img src="{art}/shelf.jpg" alt="" width="3200" height="1800" decoding="async" fetchpriority="high">'
              + objs + '</div><div class="scrim"></div>' + heroes + '</div>')
     parts = [f'<section class="stop" data-sec="intro"><div class="block"><h1>{escape(r["h1"])}</h1><p class="lede">{escape(r["lede"])}</p></div></section>']
     for it in r["items"]:

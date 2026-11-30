@@ -5,6 +5,8 @@
 Writes JPG plates (1600 px square, or 1920 x 1080 for the shelf), WebP layers with transparency, and one
 geometry.json per page in fractions of the plate. Checks each matched pair (dark/lit, ambient/lit) for
 geometry drift and prints the figures.
+
+After running this, run tools/upscale_art.py: it replaces the image files written here with the 2x upscaled ones.
 """
 import json
 import sys
