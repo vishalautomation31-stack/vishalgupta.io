@@ -113,19 +113,37 @@
       const run = h.animate(frames, { duration: reduce ? 1 : 750, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' });
       if (!forward) run.onfinish = () => { if (out !== name) { h.style.visibility = 'hidden'; o.style.opacity = 1; } };
     };
+    /* Phones: the words sit above the painting, so a tool flying to the middle ends up under the words. There,
+       nothing flies: the camera slides along the shelf to the tool being read and sets it below the words. */
+    const tallMQ = window.matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5)');
     const show = name => {
+      if (tallMQ.matches) name = null;
       if (name === out) return;
       if (out) send(out, false);
       out = name;
       if (name) send(name, true);
       stageEl.classList.toggle('hero-out', !!name);
     };
-    Stage({
+    const st = Stage({
       plate: plate, aspect: data.aspect, tallFocus: 0.72, slack: 1.04,
       sections: secs.map(el => ({ el: el, u: over.u, v: over.v, z: 1 })),
+      pose: (i, isTall) => {
+        const b = data.objects[secs[i].dataset.obj];
+        return isTall && b && !reduce ? { u: b.cx, v: b.cy, z: 1.15 } : { u: over.u, v: over.v, z: 1 };
+      },
       onSection: a => show(secs[a].dataset.obj || null)
     });
-    window.addEventListener('resize', () => { const n = out; out = null; Object.keys(hero).forEach(k => { hero[k].style.visibility = 'hidden'; shelfObj[k].style.opacity = 1; }); show(n); });
+    /* iPhone Safari fires resize whenever its toolbar hides or shows; only a real change of width starts over. */
+    let lastW = window.innerWidth;
+    window.addEventListener('resize', () => {
+      if (window.innerWidth === lastW) return;
+      lastW = window.innerWidth;
+      out = null;
+      Object.keys(hero).forEach(k => { hero[k].getAnimations().forEach(a => a.cancel()); hero[k].style.visibility = 'hidden'; shelfObj[k].style.opacity = 1; });
+      stageEl.classList.remove('hero-out');
+      const s = secs[st.active];
+      show(s ? s.dataset.obj || null : null);
+    });
   }
 
   /* About: the world passes the window. The frame stays; one long painting slides past it as you scroll,
