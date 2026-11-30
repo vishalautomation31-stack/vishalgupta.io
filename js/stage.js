@@ -30,9 +30,27 @@
       }
       /* The smallest plate width that covers the screen wherever the camera points. */
       base = Math.max(W, H / aspect) * (opts.slack || 1.12);
+      /* Optional: on wide screens a page may shrink its painting to fit beside the words (About's window). */
+      if (opts.fit && !tall.matches) base = Math.min(base, opts.fit(W, H, fx * W));
       plate.style.width = base + 'px';
       plate.style.height = base * aspect + 'px';
       pick(); kick();
+    }
+
+    /* Continuous mode, as on Home: the middle of each section is one camera pose, the camera travels
+       between poses as you scroll, and holds while a section is being read. */
+    let prog = 0;
+    const hold = f => { const x = Math.min(1, Math.max(0, (f - 0.14) / 0.72)); return x * x * (3 - 2 * x); };
+    function progress() {
+      const y = window.scrollY, H2 = window.innerHeight / 2, docH = document.documentElement.scrollHeight;
+      const m = sections.map(s => { const r = s.el.getBoundingClientRect(); return r.top + y + r.height / 2; });
+      m[0] = Math.max(m[0], H2);
+      m[m.length - 1] = Math.min(m[m.length - 1], docH - H2);
+      for (let k = 1; k < m.length; k++) if (m[k] <= m[k - 1]) m[k] = m[k - 1] + 1;
+      const c = y + H2;
+      if (c <= m[0]) return 0;
+      for (let k = 0; k < m.length - 1; k++) if (c < m[k + 1]) return k + hold((c - m[k]) / (m[k + 1] - m[k]));
+      return m.length - 1;
     }
 
     /* The active section is the last one whose top has passed the middle of the screen. */
@@ -42,10 +60,16 @@
       for (let i = 0; i < sections.length; i++) {
         if (sections[i].el.getBoundingClientRect().top < mid) a = i;
       }
+      if (opts.continuous) {
+        prog = reduce.matches ? Math.round(progress()) : progress();
+        const i0 = Math.floor(prog), i1 = Math.min(sections.length - 1, i0 + 1), f = prog - i0;
+        const s0 = sections[i0], s1 = sections[i1];
+        goal.u = s0.u + (s1.u - s0.u) * f; goal.v = s0.v + (s1.v - s0.v) * f;
+        goal.z = (s0.z || 1) + ((s1.z || 1) - (s0.z || 1)) * f;
+      }
       if (a !== active) {
         active = a;
-        const s = sections[a];
-        goal.u = s.u; goal.v = s.v; goal.z = s.z || 1;
+        if (!opts.continuous) { const s = sections[a]; goal.u = s.u; goal.v = s.v; goal.z = s.z || 1; }
         if (opts.onSection) opts.onSection(a);
       }
     }
@@ -53,18 +77,18 @@
     function apply() {
       const S = base * cam.z, Sh = S * aspect;
       let left = fx * W - cam.u * S, top = fy * H - cam.v * Sh;
-      left = Math.min(0, Math.max(W - S, left));
-      top = Math.min(0, Math.max(H - Sh, top));
+      if (S > W) left = Math.min(0, Math.max(W - S, left));
+      if (Sh > H) top = Math.min(0, Math.max(H - Sh, top));
       plate.style.transform = 'translate3d(' + left.toFixed(1) + 'px,' + top.toFixed(1) + 'px,0) scale(' + cam.z.toFixed(4) + ')';
     }
 
     function frame() {
       raf = 0;
-      const k = reduce.matches || first ? 1 : 0.075;
+      const k = reduce.matches || first ? 1 : (opts.continuous ? 0.2 : 0.075);
       first = false;
       cam.u += (goal.u - cam.u) * k; cam.v += (goal.v - cam.v) * k; cam.z += (goal.z - cam.z) * k;
       apply();
-      if (opts.onFrame) opts.onFrame({ active: active, cam: cam });
+      if (opts.onFrame) opts.onFrame({ active: active, cam: cam, prog: prog, plateRect: () => plate.getBoundingClientRect() });
       if (Math.abs(goal.u - cam.u) + Math.abs(goal.v - cam.v) + Math.abs(goal.z - cam.z) > 0.0004) kick();
     }
     function kick() { if (!raf) raf = requestAnimationFrame(frame); }

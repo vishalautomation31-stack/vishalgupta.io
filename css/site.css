@@ -96,6 +96,49 @@ footer{margin-top:40px;font-size:13px;color:var(--slate)}
 .know a{font-weight:700;color:var(--iris);text-underline-offset:3px}
 .close{font-family:var(--serif);font-size:clamp(28px,2.6vw,38px);line-height:1.12;margin-top:26px!important}
 
+/* Writing: the lamp switches on; the notebook close-up nests in the desk; the pieces sit on the right-hand page */
+.lamp{opacity:0;transition:opacity 1.8s cubic-bezier(.3,.6,.2,1)}
+.lamp.on{opacity:1}
+.nb{position:absolute;opacity:0;transition:opacity 1.8s cubic-bezier(.3,.6,.2,1)}
+.lamp.on ~ .nb{opacity:1}
+.nb-img{position:absolute;inset:0;width:100%;height:100%;display:block;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(180deg,transparent,#000 6%,#000 94%,transparent);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(180deg,transparent,#000 6%,#000 94%,transparent);
+  mask-composite:intersect}
+.sheet{position:absolute;left:0;top:0;width:800px;height:1040px;transform-origin:0 0;opacity:0;padding:40px 30px;
+  font-family:var(--serif);color:#2b2019;pointer-events:auto}
+.sheet ul{list-style:none;margin:0;padding:0}
+.sheet li{margin:0 0 56px}
+.sheet a{text-decoration:none;display:block;color:inherit}
+.sheet .t{display:block;font-size:56px;line-height:1.1}
+.sheet .w{display:block;font-family:var(--sans);font-weight:700;font-size:24px;letter-spacing:.07em;text-transform:uppercase;color:#7c5c47;margin-top:10px}
+.sheet a:hover .t{color:var(--iris-deep)}
+.sheet a:focus-visible{outline:5px solid var(--iris);outline-offset:8px}
+.sheet .more{display:inline-block;font-family:var(--sans);font-weight:700;font-size:26px;color:var(--iris-deep);text-decoration:underline;text-underline-offset:6px}
+
+/* Resources: a tool comes off the shelf toward the reader */
+.obj{transition:opacity .35s ease}
+.hero{position:absolute;left:0;top:0;z-index:6;visibility:hidden;pointer-events:none;transform-origin:50% 50%;
+  filter:drop-shadow(0 34px 26px rgba(18,17,22,.32))}
+
+.stage .plate{transition:filter .6s ease}
+.stage.hero-out .plate{filter:blur(3px) brightness(.86)}
+@media (prefers-reduced-motion:reduce){.stage .plate{transition:none}}
+
+/* About: one long painting slides past the window */
+/* About on wide screens: the window may be smaller than the screen; its wall feathers into the same wall colour. */
+@media (min-width:761px) and (min-aspect-ratio:4/5){
+  body[data-page=about] .block{max-width:min(26rem,38vw)}
+  body[data-page=about] .plate{
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);
+    -webkit-mask-composite:source-in;
+    mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);
+    mask-composite:intersect}
+}
+.pano{position:absolute;left:0;top:0;height:100%;will-change:transform}
+.pano img{display:block;width:100%;height:100%}
+
 .display-s{font-family:var(--serif);font-size:clamp(26px,2.4vw,34px);line-height:1.18}
 .post{font-size:18px;line-height:1.7;margin-top:24px}
 .post p,.post ul,.post ol{margin:0 0 18px}

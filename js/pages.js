@@ -33,70 +33,105 @@
     });
   }
 
-  /* Writing: the desk at night. You hold the lamp: its light follows the cursor or your finger,
-     and rests on the notebook when nobody is moving it. */
+  /* Square-to-quad projective map (as on Home's laptop): puts a flat element onto a painted surface. */
+  function homography(w, h, q) {
+    const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q;
+    const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3;
+    const dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+    const det = dx1 * dy2 - dx2 * dy1;
+    const g = (dx3 * dy2 - dx2 * dy3) / det, k = (dx1 * dy3 - dx3 * dy1) / det;
+    const a = x1 - x0 + g * x1, b = x3 - x0 + k * x3, c = x0;
+    const d = y1 - y0 + g * y1, e = y3 - y0 + k * y3, f = y0;
+    return 'matrix3d(' + [a / w, d / w, 0, g / w, b / h, e / h, 0, k / h, 0, 0, 1, 0, c, f, 0, 1].map(v => v.toFixed(10)).join(',') + ')';
+  }
+
+  /* Writing: into the notebook. The lamp switches on as you arrive; scrolling pushes the camera in from the
+     desk to the open notebook, where the pieces sit on the right-hand page as real links. */
   if (page === 'writing') {
-    const lit = plate.querySelector('.lamp-lit');
-    const L = { x: data.rest.cx, y: data.rest.cy, tx: data.rest.cx, ty: data.rest.cy };
-    let raf = 0, idle = 0;
-    const st = Stage({ plate: plate, aspect: 1, tallFocus: 0.7, sections: secs.map(el => at(el, null)) });
-    const set = () => {
-      lit.style.setProperty('--lx', (L.x * 100).toFixed(2) + '%');
-      lit.style.setProperty('--ly', (L.y * 100).toFixed(2) + '%');
-      lit.style.setProperty('--lr', (st.size.base * data.radius).toFixed(0) + 'px');
+    const lamp = plate.querySelector('.lamp');
+    const sheet = plate.querySelector('.sheet');
+    const nb = data.notebook;                       /* the close-up's box in the plate, fractions */
+    const place = st => {
+      const base = st.size.base, bw = base * nb.w, bh = base * nb.h;
+      const q = data.page.map(([x, y]) => [x * bw, y * bh]);
+      sheet.style.transform = homography(800, 1040, q);
     };
-    const tick = () => {
-      raf = 0;
-      const k = reduce ? 1 : 0.12;
-      L.x += (L.tx - L.x) * k; L.y += (L.ty - L.y) * k; set();
-      if (Math.abs(L.tx - L.x) + Math.abs(L.ty - L.y) > 0.0004) raf = requestAnimationFrame(tick);
-    };
-    const aim = (cx, cy) => {
-      const r = plate.getBoundingClientRect();
-      L.tx = Math.min(1, Math.max(0, (cx - r.left) / r.width));
-      L.ty = Math.min(1, Math.max(0, (cy - r.top) / r.height));
-      clearTimeout(idle);
-      idle = setTimeout(() => { L.tx = data.rest.cx; L.ty = data.rest.cy; if (!raf) raf = requestAnimationFrame(tick); }, 4000);
-      if (!raf) raf = requestAnimationFrame(tick);
-    };
-    window.addEventListener('pointermove', e => aim(e.clientX, e.clientY), { passive: true });
-    window.addEventListener('touchmove', e => { const t = e.touches[0]; if (t) aim(t.clientX, t.clientY); }, { passive: true });
-    window.addEventListener('resize', set);
-    set();
+    const st = Stage({
+      plate: plate, aspect: 1, tallFocus: 0.62, continuous: true,
+      sections: secs.map(el => el.dataset.sec === 'list' || el.dataset.sec === 'end'
+        ? { el: el, u: nb.x + nb.w * data.focus[0], v: nb.y + nb.h * data.focus[1],
+            z: reduce ? 1 : (window.matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5)').matches ? (data.zoomTall || data.zoom) : data.zoom) }
+        : { el: el, u: over.u, v: over.v, z: 1 }),
+      onFrame: s => { sheet.style.opacity = reduce ? 1 : Math.min(1, Math.max(0, (s.prog - 0.45) / 0.4)).toFixed(3); }
+    });
+    place(st);
+    window.addEventListener('resize', () => place(st));
+    requestAnimationFrame(() => setTimeout(() => lamp.classList.add('on'), reduce ? 0 : 350));
   }
 
-  /* Resources: the shelf. Each resource's object lifts into the light when its section is read,
-     and on hover or focus; the camera moves along the shelf to it. */
+  /* Resources: take one. Close on the shelf; when a resource is read, its tool comes off the shelf toward
+     you and goes back for the next one. */
   if (page === 'resources') {
-    const objs = {};
-    plate.querySelectorAll('.obj').forEach(o => { objs[o.dataset.obj] = o; });
-    const lift = name => Object.keys(objs).forEach(k => objs[k].classList.toggle('up', k === name));
+    const shelfObj = {}, hero = {};
+    plate.querySelectorAll('.obj').forEach(o => { shelfObj[o.dataset.obj] = o; });
+    document.querySelectorAll('.hero').forEach(h => { hero[h.dataset.obj] = h; });
+    const stageEl = plate.parentElement;
+    let out = null;
+    const rectOf = name => {
+      const pr = plate.getBoundingClientRect(), b = data.objects[name];
+      return { x: pr.left + (b.cx) * pr.width, y: pr.top + (b.cy) * pr.height, w: b.w * pr.width };
+    };
+    const target = () => {
+      const W = stageEl.clientWidth, H = stageEl.clientHeight, tallNow = window.matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5)').matches;
+      if (tallNow) return { x: W / 2, y: H * 0.62, size: Math.min(W * 0.94, H * 0.5) };
+      const colR = parseFloat(getComputedStyle(stageEl).getPropertyValue('--colR')) || W * 0.45;
+      return { x: colR + (W - colR) / 2, y: H * 0.52, size: Math.min((W - colR) * 0.8, H * 0.72) };
+    };
+    const send = (name, forward) => {
+      const h = hero[name], o = shelfObj[name];
+      if (!h || !o) return;
+      const t = target(), from = rectOf(name);
+      const k = from.w / (t.size * data.heroFill);           /* the hero's tool matches the shelf tool's width */
+      const at = (x, y, s) => `translate(${(x - t.size / 2).toFixed(1)}px,${(y - t.size / 2).toFixed(1)}px) scale(${s.toFixed(4)})`;
+      h.style.width = h.style.height = t.size + 'px';
+      const a = at(from.x, from.y, k), b = at(t.x, t.y, 1);
+      const frames = forward ? [{ transform: a, opacity: 1 }, { transform: b, opacity: 1 }] : [{ transform: b, opacity: 1 }, { transform: a, opacity: 1 }];
+      if (forward) { o.style.opacity = 0; h.style.visibility = 'visible'; }
+      const run = h.animate(frames, { duration: reduce ? 1 : 750, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' });
+      if (!forward) run.onfinish = () => { if (out !== name) { h.style.visibility = 'hidden'; o.style.opacity = 1; } };
+    };
+    const show = name => {
+      if (name === out) return;
+      if (out) send(out, false);
+      out = name;
+      if (name) send(name, true);
+      stageEl.classList.toggle('hero-out', !!name);
+    };
     Stage({
-      plate: plate, aspect: data.aspect, tallFocus: 0.72, slack: 1.06,
-      sections: secs.map(el => at(el, el.dataset.obj ? data.objects[el.dataset.obj] : null)),
-      onSection: a => lift(secs[a].dataset.obj || null)
+      plate: plate, aspect: data.aspect, tallFocus: 0.72, slack: 1.04,
+      sections: secs.map(el => ({ el: el, u: over.u, v: over.v, z: 1 })),
+      onSection: a => show(secs[a].dataset.obj || null)
     });
-    plate.querySelectorAll('.obj-hit').forEach(h => {
-      h.addEventListener('pointerenter', () => lift(h.dataset.obj));
-      h.addEventListener('focus', () => lift(h.dataset.obj));
-    });
+    window.addEventListener('resize', () => { const n = out; out = null; Object.keys(hero).forEach(k => { hero[k].style.visibility = 'hidden'; shelfObj[k].style.opacity = 1; }); show(n); });
   }
 
-  /* About: one window, four views. Each part of the story changes the view outside, and the light on
-     the frame shifts to match it. */
+  /* About: the world passes the window. The frame stays; one long painting slides past it as you scroll,
+     Geneva to the old city, and the light on the frame follows the place. */
   if (page === 'about') {
-    const views = {};
-    plate.querySelectorAll('.view').forEach(v => { views[v.dataset.view] = v; });
+    const pano = plate.querySelector('.pano');
     const tint = plate.querySelector('.frame-tint');
-    const show = name => {
-      Object.keys(views).forEach(k => views[k].classList.toggle('on', k === name));
-      tint.style.backgroundColor = data.tints[name] || 'transparent';
-    };
-    let last = data.last;
+    const tints = data.tints.map(c => c.match(/[\d.]+/g).map(Number));
+    const last = data.places - 1;
     Stage({
-      plate: plate, aspect: 1, tallFocus: 0.66,
-      sections: secs.map(el => at(el, null)),
-      onSection: a => { last = secs[a].dataset.view || last; show(last); }
+      plate: plate, aspect: 1, tallFocus: 0.64, continuous: true,
+      fit: (W, H, cx) => Math.min(2 * Math.min(cx, W - cx) * 0.97 / data.fit.w, H * 0.97 / data.fit.h),
+      sections: secs.map(el => ({ el: el, u: over.u, v: over.v, z: 1 })),
+      onFrame: s => {
+        const p = Math.min(last, Math.max(0, s.prog));
+        pano.style.transform = 'translate3d(' + (-p * 100 / data.places).toFixed(4) + '%,0,0)';
+        const i = Math.min(last - 1, Math.floor(p)), f = p - i, a = tints[i], b = tints[i + 1];
+        tint.style.backgroundColor = 'rgba(' + a.map((v, j) => (v + (b[j] - v) * f).toFixed(j === 3 ? 3 : 0)).join(',') + ')';
+      }
     });
   }
 })();

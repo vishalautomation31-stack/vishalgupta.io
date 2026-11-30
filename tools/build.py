@@ -50,7 +50,7 @@ def stamp(path):
     return hashlib.sha1((REPO / path).read_bytes()).hexdigest()[:8]
 
 
-def write(rel, *, title, desc, page, stage, main, data):
+def write(rel, *, title, desc, page, stage, main, data, after_main=False):
     depth = rel.count("/")                      # fixed/index.html -> 1
     nav_root = "../" * depth
     root = "../" * (depth + (1 if DEV else 0))  # css, js and art live at the repo root
@@ -74,7 +74,7 @@ def write(rel, *, title, desc, page, stage, main, data):
 </head>
 <body data-page="{page}">
 <a class="skip" href="#main">Skip to content</a>
-{stage.replace("{art}", root + ART + "/" + page)}
+{"" if after_main else stage.replace("{art}", root + ART + "/" + page)}
 <header class="top">
   <a class="name" href="{nav_root or './'}">Vishal Gupta</a>
   <nav aria-label="Pages"><span class="links" id="menu">{nav}</span><button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button><a class="btn small" href="{BOOK}" target="_blank" rel="noopener">Book a free call</a></nav>
@@ -82,6 +82,7 @@ def write(rel, *, title, desc, page, stage, main, data):
 <main id="main" tabindex="-1">
 {main}
 </main>
+{stage.replace("{art}", root + ART + "/" + page) if after_main else ""}
 <script type="application/json" id="page-data">{json.dumps(data)}</script>
 <script src="{root}js/stage.js?v={stamp('js/stage.js')}"></script>
 <script src="{root}js/pages.js?v={stamp('js/pages.js')}"></script>
@@ -148,21 +149,26 @@ def build_writing():
     items = []
     for p in pieces():
         href = p["url"] if p.get("url") else f'{p["slug"]}/'
-        where = p.get("where") or "Here"
         items.append(f'<li><a href="{href}"{ext(href)}><span class="t">{escape(p["title"])}</span>'
-                     f'<span class="w">{escape(where)}<br>{escape(p.get("shown", ""))}</span></a></li>')
+                     f'<span class="w">{escape(p.get("where") or "Here")} · {escape(p.get("shown", ""))}</span></a></li>')
         if p["body"] and not p.get("url"):
             build_post(p)
-    stage = ('<div class="stage" aria-hidden="true" style="--stage-bg:#151629"><div class="plate" id="plate">'
+    nb = g["notebook"]
+    # The painting comes after the words in reading order: the pieces on the notebook page are the real list.
+    stage = ('<div class="stage" style="--stage-bg:#151629"><div class="plate" id="plate">'
              '<img src="{art}/ambient.jpg" alt="" width="1600" height="1600" decoding="async" fetchpriority="high">'
-             '<img class="layer lamp-lit" src="{art}/lit.jpg" alt="" width="1600" height="1600" decoding="async">'
-             '</div><div class="scrim"></div></div>')
+             '<img class="layer lamp" src="{art}/lit.jpg" alt="" width="1600" height="1600" decoding="async">'
+             f'<div class="nb" style="left:{pct(nb["x"])};top:{pct(nb["y"])};width:{pct(nb["w"])};height:{pct(nb["h"])}">'
+             '<img class="nb-img" src="{art}/notebook.jpg" alt="" decoding="async">'
+             f'<div class="sheet"><ul aria-label="{escape(w["h1"])}">{"".join(items)}</ul>'
+             f'<a class="more" href="{site["medium"]}" target="_blank" rel="noopener">{escape(w["more"])}</a></div>'
+             '</div></div><div class="scrim"></div></div>')
     main = (f'<section class="stop" data-sec="intro"><div class="block"><h1>{escape(w["h1"])}</h1><p class="lede">{escape(w["lede"])}</p></div></section>'
-            f'<section class="stop" data-sec="list"><div class="block"><ul class="pieces">{"".join(items)}</ul>'
-            f'<a class="more" href="{site["medium"]}" target="_blank" rel="noopener">{escape(w["more"])}</a>{FOOT}</div></section>')
-    data = {"rest": g["rest"], "radius": g.get("radius", 0.2), "overview": g["overview"], "zoom": 1}
+            '<section class="stop" data-sec="list" aria-hidden="true"></section>'
+            f'<section class="stop fit" data-sec="end"><div class="block">{FOOT}</div></section>')
+    data = {"overview": g["overview"], "notebook": nb, "page": g["page"], "focus": g["focus"], "zoom": g["zoom"], "zoomTall": g.get("zoomTall", g["zoom"])}
     return write("writing/index.html", title="Writing · Vishal Gupta", desc=w["lede"], page="writing",
-                 stage=stage, main=main, data=data)
+                 stage=stage, main=main, data=data, after_main=True)
 
 
 def build_post(p):
@@ -179,30 +185,26 @@ def build_post(p):
 def build_resources():
     r, g = load("resources.yaml"), geometry("resources")
     objs = "".join(f'<img class="obj layer" data-obj="{name}" src="{{art}}/{name}.webp" alt="" decoding="async">' for name in g["objects"])
-    hits = "".join(
-        f'<a class="obj-hit" data-obj="{it["object"]}" href="#{it["id"]}" tabindex="-1" style="left:{pct(o["x"])};top:{pct(o["y"])};'
-        f'width:{pct(o["w"])};height:{pct(o["h"])}"></a>'
-        for it in r["items"] for o in [g["objects"][it["object"]]])
-    stage = ('<div class="stage" aria-hidden="true" style="--stage-bg:#d8c7a6"><div class="plate" id="plate">'
+    heroes = "".join(f'<img class="hero" data-obj="{name}" src="{{art}}/{name}-hero.webp" alt="" decoding="async">' for name in g["objects"])
+    stage = ('<div class="stage" aria-hidden="true" style="--stage-bg:#cbb8d8"><div class="plate" id="plate">'
              '<img src="{art}/shelf.jpg" alt="" width="1920" height="1080" decoding="async" fetchpriority="high">'
-             + objs + hits + '</div><div class="scrim"></div></div>')
+             + objs + '</div><div class="scrim"></div>' + heroes + '</div>')
     parts = [f'<section class="stop" data-sec="intro"><div class="block"><h1>{escape(r["h1"])}</h1><p class="lede">{escape(r["lede"])}</p></div></section>']
     for it in r["items"]:
         parts.append(f'<section class="stop res" data-sec="res" data-obj="{it["object"]}" id="{it["id"]}"><div class="block">'
                      f'<h2 class="t">{escape(it["title"])}</h2><p>{escape(it["text"])}</p>'
                      f'<a class="go" href="{it["url"]}" target="_blank" rel="noopener">{escape(it["where"])}</a></div></section>')
     parts.append(end_block("Got something that isn't anyone's job?"))
-    data = {"aspect": g["aspect"], "overview": g["overview"], "zoom": g.get("zoom", 1.35),
-            "objects": {k: {"cx": o["x"] + o["w"] / 2, "cy": o["y"] + o["h"] / 2} for k, o in g["objects"].items()}}
+    data = {"aspect": g["aspect"], "overview": g["overview"], "objects": g["objects"], "heroFill": g.get("heroFill", 0.8)}
     return write("resources/index.html", title="Resources · Vishal Gupta", desc=r["lede"], page="resources",
                  stage=stage, main="\n".join(parts), data=data)
 
 
 def build_about():
     a, g = load("about.yaml"), geometry("about")
-    views = "".join(f'<img class="layer view" data-view="{v}" src="{{art}}/{v}.jpg" alt="" decoding="async">' for v in g["views"])
-    stage = ('<div class="stage" aria-hidden="true" style="--stage-bg:#cfc6d8"><div class="plate" id="plate">' + views
-             + '<img class="layer" src="{art}/frame.webp" alt="" decoding="async">'
+    stage = ('<div class="stage" aria-hidden="true" style="--stage-bg:#968eb5"><div class="plate" id="plate">'
+             f'<div class="pano" style="width:{g["places"] * 100}%"><img src="{{art}}/panorama.jpg" alt="" decoding="async" fetchpriority="high"></div>'
+             '<img class="layer" src="{art}/frame.webp" alt="" decoding="async">'
              '<div class="layer frame-tint" style="-webkit-mask-image:url({art}/frame.webp);mask-image:url({art}/frame.webp);'
              '-webkit-mask-size:100% 100%;mask-size:100% 100%"></div>'
              '</div><div class="scrim"></div></div>')
@@ -221,7 +223,7 @@ def build_about():
                  f'<p class="close">{escape(a["close"])}</p>'
                  f'<div class="cta"><a class="btn" href="{BOOK}" target="_blank" rel="noopener">Book a free call</a>'
                  f'<a class="btn quiet" href="../fixed/">See what I&#39;ve fixed</a></div>{FOOT}</div></section>')
-    data = {"tints": g["tints"], "last": g["views"][0], "overview": g["overview"], "zoom": 1}
+    data = {"places": g["places"], "tints": g["tints"], "overview": g["overview"], "fit": g.get("fit", {"w": 0.82, "h": 0.9})}
     return write("about/index.html", title="About · Vishal Gupta", desc=a["beats"][0]["text"], page="about",
                  stage=stage, main="\n".join(parts), data=data)
 
