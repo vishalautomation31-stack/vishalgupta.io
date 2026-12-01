@@ -9,3 +9,7 @@ nav:
   - {label: "Writing", path: "writing/"}
   - {label: "Resources", path: "resources/"}
   - {label: "About", path: "about/"}
+# booking_endpoint: the Web app URL of tools/booking-apps-script.gs (his Google Sheet). Empty: buttons open LinkedIn.
+booking_endpoint: ""
+# from_price: shown in the questions on Home (his dialog, 30 Nov).
+from_price: "Rs 75,000"

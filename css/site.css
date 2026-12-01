@@ -9,7 +9,7 @@
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{margin:0;background:var(--cloud);color:var(--ink);font-family:var(--sans);font-size:17px;font-weight:500;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--cloud);color:var(--ink);font-family:var(--sans);font-size:18px;font-weight:500;line-height:1.65;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--iris);outline-offset:3px;border-radius:4px}
 .skip{position:absolute;left:-999px;top:8px;z-index:50;background:var(--ink);color:var(--cloud);padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:700}
@@ -18,7 +18,7 @@ a{color:inherit}
 /* Top bar, as on Home */
 .top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;
   padding:max(14px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) 14px max(24px,env(safe-area-inset-left,0px));
-  background:linear-gradient(180deg,rgba(var(--paper),.97),rgba(var(--paper),.9) 55%,rgba(var(--paper),0))}
+  background:rgba(var(--paper),.88);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1)}
 /* The name lockup from the brand: Manrope 700, capitals, tracked out */
 .top .name{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}
 .top nav{display:flex;align-items:center;gap:22px;font-size:14.5px;font-weight:600}
@@ -52,9 +52,11 @@ h1,h2,h3{margin:0;text-wrap:balance}
 /* Type: Instrument Serif comes in one weight (400) and is never bold, body or capitals; Manrope does the reading
    (500, the brand's body weight) and the labels (700, capitals, +0.08em). One scale, no near-duplicate sizes. */
 h1,.display{font-family:var(--serif);font-weight:400;letter-spacing:-.015em;font-size:clamp(40px,4.4vw,68px);line-height:1.02}
-.lede{font-size:clamp(18px,1.4vw,20.5px);margin:22px 0 0}
+.lede{font-size:clamp(19px,1.5vw,22px);line-height:1.5;margin:26px 0 0}
 .lab{display:block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);margin:16px 0 3px}
 .block p{margin:0 0 12px}
+/* the line under a headline gets air; without this ".block p" set it flush (a reader called it squashed) */
+.block .lede{margin-top:24px}
 .block p:last-child{margin-bottom:0}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 footer{margin-top:44px;font-size:13.5px;color:var(--slate)}
@@ -63,10 +65,32 @@ footer nav a{color:var(--ink);text-decoration:none}
 footer nav a:hover{text-decoration:underline;text-underline-offset:3px}
 footer p{margin:0}
 
+/* Chapters (Vishal's pick, 30 Nov): each page opens on its painting; the reading then runs on paper, and windows
+   between the chapters show the painting moving behind them. Nothing sits over the painting but the hero. */
+.chapter{position:relative;z-index:10;background:var(--cloud);
+  padding:88px max(24px,env(safe-area-inset-right,0px)) 88px max(24px,env(safe-area-inset-left,0px))}
+.chapter > .read{max-width:680px;margin-left:max(0px,calc((100vw - 1320px)/2))}
+.chapter h2{font-family:var(--serif);font-weight:400;font-size:clamp(34px,3.4vw,46px);line-height:1.05;letter-spacing:-.015em;margin:0 0 22px}
+.chapter p{margin:0 0 14px}
+.chapter.end{padding-bottom:56px}
+.chapter.slim{padding-top:40px}
+.stop.window{min-height:56vh;padding:0;
+  background:linear-gradient(180deg,var(--cloud),rgba(var(--paper),0) 64px,rgba(var(--paper),0) calc(100% - 64px),var(--cloud))}
+.stop.window[data-tall]{min-height:150vh}
+.story p{font-size:clamp(18px,1.4vw,20px);line-height:1.6}
+.know li,.how li{padding:12px 0}
+.chapter .h2-next{margin-top:56px}
+/* past the opening scene, the paper veil over the left of the painting goes */
+.scrim{transition:opacity .5s ease}
+body.past-hero .scrim{opacity:0}
+
 /* What I've fixed: a quiet line with the story's place in the list and its name, then the problem as the headline */
-.fix h2{font-family:var(--sans);font-weight:700;font-size:15px;line-height:1.4;display:flex;gap:14px;align-items:baseline}
-.fix h2 .n{flex:none;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--iris-deep);font-variant-numeric:tabular-nums}
-.fix .problem{font-family:var(--serif);font-weight:400;font-size:clamp(27px,2.5vw,36px);line-height:1.12;letter-spacing:-.01em;margin:10px 0 8px}
+.fix{padding:26px 0 24px;border-top:1px solid var(--rule)}
+.fix h3{font-family:var(--sans);font-weight:700;font-size:15px;line-height:1.4;display:flex;gap:14px;align-items:baseline}
+.fix h3 .n{flex:none;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--iris-deep);font-variant-numeric:tabular-nums}
+.fix .problem{font-family:var(--serif);font-weight:400;font-size:clamp(24px,2.1vw,30px);line-height:1.16;letter-spacing:-.01em;margin:10px 0 6px}
+.fix p{margin:0 0 6px}
+.fix .lab{margin-top:14px}
 .win-lit{position:absolute;opacity:0;transition:opacity .9s ease;background-repeat:no-repeat;
   -webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);mask-image:radial-gradient(closest-side,#000 62%,transparent 100%)}
 .win-glow{position:absolute;opacity:0;transition:opacity 1.2s ease;pointer-events:none;mix-blend-mode:screen;
@@ -151,7 +175,7 @@ footer p{margin:0}
 
 /* What I've fixed: the whole city, never enlarged much past what the painting holds.
    Wide screens: it fills the height beside the words and its left edge fades into the paper (no veil over it).
-   Phones: it spans the width at the foot of the screen, under the same blue as its own sky. */
+   Phones: it covers the screen; the 2x paintings hold that detail. */
 @media (min-width:761px) and (min-aspect-ratio:4/5){
   body[data-page=fixed] .stage{background:var(--cloud)}
   body[data-page=fixed] .plate{
@@ -159,19 +183,37 @@ footer p{margin:0}
   /* only a thin paper edge where the painting's faded side runs under the end of the lines */
   body[data-page=fixed] .scrim{background:linear-gradient(90deg,rgba(var(--paper),.97) 0,rgba(var(--paper),.97) calc(var(--colR,45%) + 10px),rgba(var(--paper),0) calc(var(--colR,45%) + 80px))}
 }
-@media (max-width:760px),(max-aspect-ratio:4/5){
-  /* Writing on phones: the footer's paper starts just above its links, so it never covers the notebook page */
-  body[data-page=writing] [data-sec=end] .block{padding-top:26px;padding-bottom:max(18px,env(safe-area-inset-bottom,0px));
-    background:linear-gradient(180deg,rgba(var(--paper),0) 0,rgba(var(--paper),.97) 30px)}
-  body[data-page=writing] [data-sec=end] footer{margin-top:0}
-  /* the dusk deepens upward from the painting's own sky, so the band above the city reads as sky */
-  body[data-page=fixed] .stage{background:linear-gradient(180deg,#1d2366 0,#2c3488 22%,#3741a2 44%)}
-  body[data-page=fixed] .plate{
-    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 6%);mask-image:linear-gradient(180deg,transparent 0,#000 6%)}
-}
 .post{font-size:18px;line-height:1.7;margin-top:24px}
 .post p,.post ul,.post ol{margin:0 0 18px}
 .post h2,.post h3{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.15;margin:34px 0 12px}
+
+/* Book a free call: day, time (India), then a name and a way to confirm */
+.book-hero{position:relative;z-index:10;height:36vh;min-height:220px;background:url(../assets/P1.jpg) 50% 62%/cover}
+.book-ch h1{font-size:clamp(38px,4vw,56px)}
+.book fieldset{border:0;padding:0;margin:30px 0 0;min-width:0}
+.book legend{margin-bottom:10px}
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}
+.day{flex:0 0 auto;scroll-snap-align:start;display:grid;justify-items:center;min-width:70px;padding:10px 8px;border:1.5px solid rgba(18,17,22,.18);
+  border-radius:12px;background:#fff;font:inherit;color:var(--ink);cursor:pointer}
+.day span{font-size:13px;line-height:1.3;color:var(--slate)}
+.day b{font:700 22px/1.25 var(--sans)}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.time{padding:12px 6px;border:1.5px solid rgba(18,17,22,.18);border-radius:10px;background:#fff;font:600 15.5px/1 var(--sans);color:var(--ink);cursor:pointer}
+.day[aria-pressed=true],.time[aria-pressed=true]{border-color:var(--iris);background:var(--iris);color:#fff}
+.day[aria-pressed=true] span{color:rgba(255,255,255,.85)}
+.day:hover,.time:hover{border-color:var(--iris)}
+.tz{font-size:14.5px;color:var(--slate);margin:10px 0 0}
+.book label{display:grid;gap:6px;font-weight:600;font-size:15.5px;margin:0 0 14px}
+.book input,.book textarea{font:500 17px/1.4 var(--sans);padding:12px 14px;border:1.5px solid rgba(18,17,22,.2);border-radius:10px;background:#fff;color:var(--ink);width:100%}
+.book input:focus,.book textarea:focus{outline:3px solid rgba(102,88,232,.35);outline-offset:0;border-color:var(--iris)}
+.book .opt{font-weight:500;color:var(--slate);font-size:14px}
+.book .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.book [type=submit][disabled]{opacity:.45;cursor:not-allowed}
+.msg{margin:14px 0 0;font-size:15.5px}
+.msg a,.done a:not(.btn){color:var(--iris-deep);font-weight:700}
+.done{margin-top:28px}
+.done:focus{outline:none}
+.done h2{margin-bottom:10px}
 
 /* Phones and portrait tablets: words on paper at the top of each stop, the painting below */
 @media (max-width:760px),(max-aspect-ratio:4/5){
@@ -182,8 +224,17 @@ footer p{margin:0}
   .block{max-width:none;margin:0;padding:calc(72px + env(safe-area-inset-top,0px)) max(22px,4vw) 64px;
     background:linear-gradient(180deg,rgba(var(--paper),.97) 0,rgba(var(--paper),.97) calc(100% - 96px),rgba(var(--paper),.86) calc(100% - 46px),rgba(var(--paper),0) 100%)}
 }
+@media (max-width:760px),(max-aspect-ratio:4/5){
+  .chapter{padding:56px max(20px,env(safe-area-inset-right,0px)) 56px max(20px,env(safe-area-inset-left,0px))}
+  .stop.window{min-height:40vh;padding:0}
+  .stop.window[data-tall]{min-height:130vh}
+}
 @media (max-width:760px){
-  body{font-size:16px}
+  body{font-size:17px}
+  .block .lede{margin-top:16px}
+  /* the list of pieces: title first, where and when under it */
+  .pieces a{flex-direction:column;align-items:flex-start;gap:6px}
+  .pieces .w{text-align:left}
   /* Phones: words scroll right under the bar, so it is frosted paper, never see-through */
   .top{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));
     background:rgba(var(--paper),.88);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1)}

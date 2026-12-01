@@ -15,8 +15,14 @@
   const secs = Array.from(document.querySelectorAll('[data-sec]'));
   const over = data.overview;
 
-  /* What I've fixed: the old city at dusk. Window n lights when story n reaches the middle of the screen;
-     the ones before it stay lit, and at the end every window is lit. Scrolling back turns them off again. */
+  /* Chapters: past the opening scene, the paper veil over the left of the painting goes, because the windows
+     between chapters have no words on them. */
+  const hero = document.querySelector('[data-sec="intro"]');
+  const veil = () => document.body.classList.toggle('past-hero', !!hero && hero.getBoundingClientRect().bottom < window.innerHeight * 0.35);
+  window.addEventListener('scroll', veil, { passive: true }); veil();
+
+  /* What I've fixed: the old city at dusk. Each chapter of stories is followed by a window onto the city with
+     that many more of its windows lit: the client work first, then everything. Scrolling back turns them off. */
   if (page === 'fixed') {
     const lits = Array.from(plate.querySelectorAll('.win-lit'));
     const glows = Array.from(plate.querySelectorAll('.win-glow'));
@@ -24,25 +30,13 @@
     /* The lit city comes in two sizes: the big one only where it is drawn large on a sharp screen. */
     const bigLit = !window.matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5)').matches && window.devicePixelRatio > 1.4;
     lits.forEach(l => { l.style.backgroundImage = 'url(' + (bigLit ? data.lit.big : data.lit.small) + ')'; });
-    /* The whole city stays in view and is never enlarged much past what the painting holds: on wide screens it
-       fills the height beside the words, on phones it spans the width at the foot of the screen under its own sky.
-       A story only leans the camera a little toward its window, anchored there, so no edge ever opens up. */
-    const lean = (w, z) => ({ u: w.cx - (w.cx - 0.5) / z, v: w.cy - (w.cy - 0.5) / z, z: z });
+    /* Wide screens: the whole city fills the height beside the words. Phones: it covers the screen (the 2x
+       paintings hold that detail), so a window never shows an empty band of sky. */
     Stage({
-      plate: plate, aspect: 1,
+      plate: plate, aspect: 1, slack: 1.02,
       fit: (W, H, cx) => Math.max(H, W - (2 * cx - W) + 160),
-      fitTall: W => W,
-      tallFocus: (W, H, S) => 1 - 0.5 * S / H,
       sections: secs.map(el => ({ el: el, u: 0.5, v: 0.5, z: 1 })),
-      pose: (i, isTall) => {
-        const w = secs[i].dataset.win !== undefined ? data.windows[+secs[i].dataset.win] : null;
-        return w && !reduce ? lean(w, isTall ? data.zoomTall : data.zoom) : { u: 0.5, v: 0.5, z: 1 };
-      },
-      onSection: a => {
-        const el = secs[a];
-        if (reduce || el.dataset.sec === 'end') return light(lits.length);
-        light(el.dataset.win !== undefined ? +el.dataset.win + 1 : 0);
-      }
+      onSection: a => light(reduce ? lits.length : +(secs[a].dataset.lit || 0))
     });
   }
 
@@ -158,7 +152,7 @@
       fit: (W, H, cx) => Math.min(2 * Math.min(cx, W - cx) * 0.97 / data.fit.w, H * 0.97 / data.fit.h),
       sections: secs.map(el => ({ el: el, u: over.u, v: over.v, z: 1 })),
       onFrame: s => {
-        const p = Math.min(last, Math.max(0, s.prog));
+        const p = Math.min(last, Math.max(0, s.prog * last / Math.max(1, secs.length - 1)));
         pano.style.transform = 'translate3d(' + (-p * 100 / data.places).toFixed(4) + '%,0,0)';
         const i = Math.min(last - 1, Math.floor(p)), f = p - i, a = tints[i], b = tints[i + 1];
         tint.style.backgroundColor = 'rgba(' + a.map((v, j) => (v + (b[j] - v) * f).toFixed(j === 3 ? 3 : 0)).join(',') + ')';

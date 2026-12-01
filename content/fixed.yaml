@@ -1,5 +1,5 @@
 # Words from C:/Shared Brain/Jobs/2026-10-31-strategy-vishal-personal-site/pages-copy.md (WRITE, 29 Nov).
-# Entry n lights window n in the art's windows.json (numbered in story order).
+# Client work first, our own projects (own: true) after. The windows light in this order, a chapter at a time.
 h1: You've explained this problem to three people. It's still a problem.
 lede: 'These fell between jobs: part marketing, part tech, part paperwork. They landed on my desk, and they got done.'
 end: Got something that isn't anyone's job?
@@ -31,7 +31,7 @@ entries:
     text: In my own test, the live agent told a customer they could open the parcel before paying. The store doesn't allow that. A block was ready the same day, in English, Hinglish and Hindi script. It's live now.
 - id: chatbot
   short: the chatbot
-  title: A chatbot that wouldn't leak. Before my company.
+  title: A chatbot that wouldn't leak
   problem: Someone tried to talk a service firm's website chatbot into handing over its backend data.
   rows:
   - label: What I did
@@ -42,17 +42,9 @@ entries:
   problem: A company going public needed its launch film in Hindi and English, with voice-over.
   rows:
   - label: Where it stands
-    text: Delivered.
-- id: diwali
-  short: the Diwali cards
-  title: Diwali cards by Thursday
-  problem: I wanted Diwali cards that weren't generic, printed by Thursday and handed over on Friday.
-  rows:
-  - label: What I did
-    text: Each card's QR code opens a page where a sparkler writes the person's name. One was in Gujarati, for a friend's parents. Built overnight.
-  - label: Where it stands
-    text: The first test on a real phone was shaky. Forty minutes later it was steady.
+    text: Delivered, in both languages.
 - id: our-site
+  own: true
   short: our website
   title: Our own website
   problem: <a href="https://morninglabsai.com/" target="_blank" rel="noopener">morninglabsai.com</a> read like every other AI agency.
@@ -62,6 +54,7 @@ entries:
   - label: Where it stands
     text: A full audit later went from 33 problems to none.
 - id: ai-engines
+  own: true
   short: the AI engines test
   title: Why AI engines name some businesses and not others
   problem: When someone asks ChatGPT for a recommendation, who gets named, and why?
@@ -72,6 +65,7 @@ entries:
   - label: What we found
     text: Being mentioned on other sites, and answering precisely, counted for more than domain authority.
 - id: php-flaw
+  own: true
   short: the PHP check
   title: A critical flaw in PHP
   problem: On 21 October a critical flaw in PHP went public, and site owners didn't know whether they were exposed.
@@ -82,6 +76,7 @@ entries:
   - label: Where it stands
     text: Published on 23 October.
 - id: promo
+  own: true
   short: the promo film
   title: A promo, in one evening
   problem: Our promo film didn't explain what we do.
@@ -90,3 +85,13 @@ entries:
     text: A plan at 18:16, the finished film at 21:52, a new ending by 22:39 and captions by 23:08.
   - label: Where it stands
     text: Posted the next morning.
+- id: diwali
+  own: true
+  short: the Diwali cards
+  title: Diwali cards by Thursday
+  problem: I wanted Diwali cards that weren't generic, printed by Thursday and handed over on Friday.
+  rows:
+  - label: What I did
+    text: Each card's QR code opens a page where a sparkler writes the person's name. One was in Gujarati, for a friend's parents. Built overnight.
+  - label: Where it stands
+    text: The first test on a real phone was shaky. Forty minutes later it was steady.

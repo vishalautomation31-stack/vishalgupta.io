@@ -169,6 +169,48 @@ footer p{margin:0}
   html{scroll-behavior:auto}
   .btn{transition:none}
 }
+
+/* Chapters (his pick, 30 Nov). The hero and four windows are the camera's stops; the reading runs on paper
+   between them, and the pull-back is seen through the windows. Body 18 px, 17 on phones. */
+body{font-size:18px;line-height:1.65}
+.top{background:rgba(var(--paper),.88);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1)}
+.chapter{position:relative;z-index:10;background:var(--cloud);display:grid;gap:72px;
+  padding:88px max(24px,env(safe-area-inset-right,0px)) 88px max(24px,env(safe-area-inset-left,0px))}
+.chapter .read{max-width:680px;width:100%;margin-left:max(0px,calc((100vw - 1320px)/2))}
+.chapter .read.wide{max-width:980px}
+.chapter h2{font-size:clamp(34px,3.4vw,46px);line-height:1.05;margin:0 0 22px}
+.chapter h3{font:700 19px/1.35 var(--sans);margin:0 0 6px}
+.chapter p{margin:0 0 12px}
+.stop.window{min-height:56vh;padding:0;pointer-events:none;
+  background:linear-gradient(180deg,var(--cloud),rgba(var(--paper),0) 64px,rgba(var(--paper),0) calc(100% - 64px),var(--cloud))}
+.offers{display:grid;grid-template-columns:1fr 1fr;gap:0 44px;border-top:1px solid rgba(18,17,22,.14)}
+.offer{padding:22px 0;border-bottom:1px solid rgba(18,17,22,.14)}
+.offer .for{color:var(--slate)}
+.see{font-weight:700;font-size:15.5px;color:var(--iris-deep);text-underline-offset:3px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:20px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:2.4em 1fr;column-gap:12px;counter-increment:s}
+.steps li::before{content:counter(s,decimal-leading-zero);font:700 14px/1.9 var(--sans);letter-spacing:.06em;color:var(--iris-deep);grid-row:1 / span 2}
+.steps li p{grid-column:2;margin:0}
+.builds,.faq{border-top:1px solid rgba(18,17,22,.14)}
+.build,.faq > div{padding:20px 0;border-bottom:1px solid rgba(18,17,22,.14)}
+.build p,.faq p{margin:0}
+.faq-h{margin-top:56px!important}
+.price-line{font-weight:700;margin:-8px 0 22px!important}
+.more-link{margin-top:16px}
+.chapter .cos{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.chapter .co{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
+.chapter .co img{width:100%;height:auto;border-radius:6px;border:1px solid rgba(18,17,22,.12)}
+.scrim{transition:opacity .5s ease}
+body.past-hero .scrim{opacity:0}
+#desk .lede{margin-top:24px}
+@media (max-width:760px),(max-aspect-ratio:4/5){#desk .lede{margin-top:16px}}
+@media (max-width:760px),(max-aspect-ratio:4/5){
+  body{font-size:17px}
+  .chapter{gap:56px;padding:56px max(20px,env(safe-area-inset-right,0px)) 56px max(20px,env(safe-area-inset-left,0px))}
+  .chapter h3{font-size:18px}
+  .offers,.chapter .cos{grid-template-columns:1fr}
+  .stop.window{min-height:40vh;padding:0}
+}
 </style>
 </head>
 <body>
@@ -196,27 +238,64 @@ footer p{margin:0}
 </header>
 
 <main id="main" tabindex="-1">
+  <!-- Chapters (his pick, 30 Nov): the hero and the four windows are the camera's five stops (P1 to P5);
+       the words between them sit on paper, so the pull-back is seen through the windows as you read. -->
   <section class="stop" id="desk" aria-labelledby="h-desk">
     <div class="block">
       <h1 id="h-desk">You know AI could take half the work off your plate. You just don't know which half.</h1>
       <p class="lede">I'm Vishal. I find that half, and then I build it. Two companies, one desk, Ahmedabad.</p>
       <div class="ctas">
         <a class="btn primary" data-book href="https://www.linkedin.com/in/aivishalgupta/" target="_blank" rel="noopener">Book a free call</a>
-        <a class="btn ghost" href="#run">See what I run</a>
+        <a class="btn ghost" href="#plate">See what I do</a>
       </div>
     </div>
   </section>
 
-  <section class="stop" id="about" aria-labelledby="h-about">
-    <div class="block">
-      <h2 id="h-about">Who's at the desk</h2>
-      <p>Marketer first. I studied in Geneva and worked in Switzerland, Egypt and India, getting brands in front of people. Then AI started doing real work, so I left a steady job to build with it full time. Most weeks I'm shipping something new and fixing whatever it broke.</p>
-      <div class="ctas"><a class="btn ghost" href="fixed/">See what I've fixed</a></div>
+  <section class="chapter" id="plate" aria-labelledby="h-plate">
+    <div class="read wide">
+      <h2 id="h-plate">What I can take off your plate</h2>
+      <p class="price-line">Builds start from Rs 75,000. You get a fixed quote after a free call.</p>
+      <div class="offers">
+        <div class="offer"><h3>WhatsApp that answers while you're busy.</h3><p>An AI assistant replies to customers, confirms cash-on-delivery orders and passes the hard ones to your team.</p><p class="for">For you if enquiries pile up on one phone.</p><a class="see" href="fixed/#lights-store">See the lights store</a></div>
+        <div class="offer"><h3>Leads that get followed up.</h3><p>Every enquiry lands in one place and gets an answer and a next step, so nobody waits for a reply.</p><p class="for">For you if your sales depend on follow-up nobody has time for.</p><a class="see" href="fixed/#solar-vista">See Solar Vista</a></div>
+        <div class="offer"><h3>A storefront and ads that sell.</h3><p>Through The Morning Beer: the website, the ads and the words on them, so your brand looks as good as your product.</p><a class="see" href="fixed/#lights-store">See the lights store</a></div>
+        <div class="offer"><h3>A check on the AI you already run.</h3><p>One week, fixed scope. We test your chatbot or agent the way your customers will, and you get a list of what to fix.</p><a class="see" href="fixed/#chatbot">See the chatbot that wouldn't leak</a></div>
+      </div>
+    </div>
+    <div class="read">
+      <h2 id="h-how">How it goes</h2>
+      <ol class="steps">
+        <li><h3>The free call.</h3><p>We go through your business one part at a time.</p></li>
+        <li><h3>A plan you keep.</h3><p>Where AI fits, which agents are worth setting up first, and what you shouldn't automate at all.</p></li>
+        <li><h3>Built around how you work, then broken on purpose.</h3><p>Before any customer meets it, I try to break it myself.</p></li>
+        <li><h3>Live, and looked after.</h3><p>When something breaks after launch, I'm the one fixing it that day. You keep the code, and a yearly fee covers hosting, upkeep and the AI it runs on.</p></li>
+      </ol>
     </div>
   </section>
 
-  <section class="stop" id="run" aria-labelledby="h-run">
-    <div class="block">
+  <section class="stop window" aria-hidden="true"></section>
+
+  <section class="chapter" id="builds" aria-labelledby="h-builds">
+    <div class="read">
+      <h2 id="h-builds">Three builds, and what went wrong in each</h2>
+      <div class="builds">
+        <div class="build"><h3>Solar Vista, live since 22 November.</h3><p>Every lead, quote and order lived on one WhatsApp phone. Now they come into one sales desk. The first real enquiry became a lead that day. Two days later we found three problems on the live desk and fixed them the same day.</p></div>
+        <div class="build"><h3>An online lights store.</h3><p>The agent that confirms orders replied after the first of three short messages. Now it waits for customers to finish. When my own test caught it telling a customer they could open the parcel before paying, a block went live the same day, in English, Hinglish and Hindi script.</p></div>
+        <div class="build"><h3>A chatbot that wouldn't leak.</h3><p>Someone tried to talk it into handing over its backend data. It refused, and it kept running.</p></div>
+      </div>
+      <p class="more-link"><a class="see" href="fixed/">See all nine</a></p>
+    </div>
+  </section>
+
+  <section class="stop window" aria-hidden="true"></section>
+
+  <section class="chapter" id="about" aria-labelledby="h-about">
+    <div class="read">
+      <h2 id="h-about">Who's at the desk</h2>
+      <p>Marketer first. I studied in Geneva and worked in Switzerland, Egypt and India, getting brands in front of people. Then AI started doing real work, so I left a steady job to build with it full time. Most weeks I'm launching something new.</p>
+      <p class="more-link"><a class="see" href="about/">More about me</a></p>
+    </div>
+    <div class="read wide">
       <h2 id="h-run">What I run</h2>
       <ul class="cos">
         <li class="co">
@@ -239,21 +318,29 @@ footer p{margin:0}
     </div>
   </section>
 
-  <section class="stop" id="call" aria-labelledby="h-call">
-    <div class="block">
+  <section class="stop window" aria-hidden="true"></section>
+
+  <section class="chapter" id="call" aria-labelledby="h-call">
+    <div class="read">
       <h2 id="h-call">The free call</h2>
       <p class="mirror">You've heard "use AI" a hundred times. Still no idea where to start?</p>
       <p>We go through your business one part at a time, and you leave with a plan: where AI fits, which agents are worth setting up first, and what you shouldn't automate at all. It's free. No pitch unless you ask for one.</p>
       <div class="ctas"><a class="btn primary big" data-book href="https://www.linkedin.com/in/aivishalgupta/" target="_blank" rel="noopener">Book a free call</a></div>
+      <h2 id="h-faq" class="faq-h">Questions people ask first</h2>
+      <div class="faq">
+        <div><h3>What does it cost?</h3><p>Builds start from Rs 75,000. You get a fixed quote after the call. You keep the code, and a yearly fee keeps it hosted and looked after.</p></div>
+        <div><h3>What if it gets something wrong?</h3><p>It gets tested on my own phone before your customers meet it. When something breaks after launch, I fix it that day.</p></div>
+        <div><h3>Will you tell me if AI isn't the answer?</h3><p>Yes. Part of the plan is what you shouldn't automate at all.</p></div>
+      </div>
     </div>
   </section>
 
-  <section class="stop" id="writing" aria-labelledby="h-writing">
-    <div class="block">
+  <section class="chapter end" id="writing" aria-labelledby="h-writing">
+    <div class="read">
       <h2 id="h-writing">Things I've written</h2>
       <ul class="writing">
         <li><a href="https://medium.com/@MorningLabsAI/four-questions-to-answer-before-an-ai-calling-agent-phones-your-customers-339b82b07a23" target="_blank" rel="noopener">Four questions to answer before an AI calling agent phones your customers <span>Medium</span></a></li>
-        <li><a href="https://www.linkedin.com/in/aivishalgupta/recent-activity/all/" target="_blank" rel="noopener">More on LinkedIn <span>LinkedIn</span></a></li>
+        <li><a href="writing/">Everything I've written <span>Writing</span></a></li>
       </ul>
       <p class="sign">Find me on <a href="https://www.linkedin.com/in/aivishalgupta/" target="_blank" rel="noopener">LinkedIn</a>, or <a data-book href="https://www.linkedin.com/in/aivishalgupta/" target="_blank" rel="noopener">book the call</a>. Ahmedabad, India.</p>
       <footer><nav aria-label="Site"><a href="./">Home</a><a href="fixed/">What I&#39;ve fixed</a><a href="writing/">Writing</a><a href="resources/">Resources</a><a href="about/">About</a><a href="https://www.linkedin.com/in/aivishalgupta/" target="_blank" rel="noopener">LinkedIn</a><a href="https://medium.com/@MorningLabsAI" target="_blank" rel="noopener">Medium</a></nav><p>&copy; 2026 Vishal Gupta</p></footer>
@@ -270,6 +357,10 @@ footer p{margin:0}
     const top = mb.closest('.top'), open = !top.classList.contains('open');
     top.classList.toggle('open', open); mb.setAttribute('aria-expanded', String(open));
   });
+  /* Chapters: past the opening scene, the paper veil over the left of the painting goes. */
+  const heroSec = document.getElementById('desk');
+  const veil = () => document.body.classList.toggle('past-hero', heroSec.getBoundingClientRect().bottom < window.innerHeight * 0.35);
+  window.addEventListener('scroll', veil, { passive: true }); veil();
   const params = new URLSearchParams(location.search);
 
   /* Settings. bookingUrl: his link once he sends it; until then every booking button opens his LinkedIn. */
@@ -293,7 +384,7 @@ footer p{margin:0}
   };
 
   const booking = CONFIG.bookingUrl || CONFIG.linkedin;
-  document.querySelectorAll('[data-book]').forEach(a => { a.href = booking; });
+  document.querySelectorAll('[data-book]').forEach(a => { a.href = booking; if (!/^https?:/.test(booking)) { a.removeAttribute('target'); a.removeAttribute('rel'); } });
 
   const root = document.documentElement;
   const stage = document.getElementById('stage');
