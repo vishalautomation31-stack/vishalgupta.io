@@ -3,9 +3,12 @@
 h1: You've explained this problem to three people. It's still a problem.
 lede: 'These fell between jobs: part marketing, part tech, part paperwork. They landed on my desk, and they got done.'
 end: Got something that isn't anyone's job?
+# 8 Dec: the chatbot was built before MorningLabs, at a company he worked for, so it is neither client work nor ours.
+before_title: Before MorningLabs
+before_note: Built at a company I worked for, before I started my own.
 entries:
 - id: solar-vista
-  short: Solar Vista
+  short: Solar Vista's panels desk
   title: 'Solar Vista: a sales desk for solar panels'
   problem: Every lead, quote and order lived on one WhatsApp phone.
   rows:
@@ -17,8 +20,8 @@ entries:
     text: 'Approved on 10 November, live on the 22nd. The first real enquiry became a lead that day. Two days later we found three problems on the live desk: a bug that could lose a customer''s photo, storage
       close to running out, and a screen that looked cheap. All three were fixed the same day.'
 - id: lights-store
-  short: the lights store
-  title: An online lights store
+  short: Solar Vista's lights store
+  title: 'Solar Vista: an online lights store'
   problem: They wanted to sell direct, with cash on delivery, part prepayment that changes by state, and a discount that grows with the cart.
   rows:
   - label: What we did
@@ -29,13 +32,6 @@ entries:
     text: WhatsApp started charging for replies, on the owner's card, from 1 October. I worked out what that meant for him and suggested one message per reply. He made the call.
   - label: Then
     text: In my own test, the live agent told a customer they could open the parcel before paying. The store doesn't allow that. A block was ready the same day, in English, Hinglish and Hindi script. It's live now.
-- id: chatbot
-  short: the chatbot
-  title: A chatbot that wouldn't leak
-  problem: Someone tried to talk a service firm's website chatbot into handing over its backend data.
-  rows:
-  - label: What I did
-    text: I had built it expecting exactly that. It refused, and it kept running.
 - id: launch-film
   short: the launch film
   title: A launch film in two languages
@@ -47,6 +43,7 @@ entries:
   own: true
   short: our website
   title: Our own website
+  shot: {file: our-site.jpg, w: 1200, h: 750, alt: "The MorningLabs AI homepage today, with the line “We put AI to work in your sales, marketing, accounts and hiring.” beside a painted garden", caption: "morninglabsai.com today."}
   problem: <a href="https://morninglabsai.com/" target="_blank" rel="noopener">morninglabsai.com</a> read like every other AI agency.
   rows:
   - label: What we did
@@ -68,6 +65,7 @@ entries:
   own: true
   short: the PHP check
   title: A critical flaw in PHP
+  shot: {file: php-check.jpg, w: 1200, h: 750, alt: "The published check on morninglabsai.com: “PHP2Shell: what marketers and store owners should check this week”", caption: "The check as published, 23 October."}
   problem: On 21 October a critical flaw in PHP went public, and site owners didn't know whether they were exposed.
   rows:
   - label: What we did
@@ -95,3 +93,11 @@ entries:
     text: Each card's QR code opens a page where a sparkler writes the person's name. One was in Gujarati, for a friend's parents. Built overnight.
   - label: Where it stands
     text: The first test on a real phone was shaky. Forty minutes later it was steady.
+- id: chatbot
+  before: true
+  short: the chatbot
+  title: A chatbot that wouldn't leak
+  problem: Someone tried to talk a service firm's website chatbot into handing over its backend data.
+  rows:
+  - label: What I did
+    text: I had built it expecting exactly that. It refused, and it kept running.

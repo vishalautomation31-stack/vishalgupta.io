@@ -84,6 +84,30 @@ def foot(prefix):
     return f'<footer><nav aria-label="Site">{links}</nav><p>&copy; 2026 Vishal Gupta</p></footer>'
 
 
+
+def smarten(html):
+    """Curly quotes in visible text only (8 Dec audit: typewriter marks read as unedited).
+    Tags, scripts, styles and comments are left alone; escaped quotes in text are curled too."""
+    parts = re.split(r"(<script\b.*?</script>|<style\b.*?</style>|<!--.*?-->|<[^>]+>)", html, flags=re.S | re.I)
+    out = []
+    for part in parts:
+        if part.startswith("<"):
+            out.append(part)
+            continue
+        t = part.replace("&#x27;", "'").replace("&#39;", "'").replace("&quot;", '"')
+        t = re.sub(r"(?<=\w)'", "\u2019", t)
+        t = re.sub(r"'(?=\w)", "\u2018", t)
+        res = []
+        for i, ch in enumerate(t):
+            if ch == '"':
+                prev = t[i - 1] if i > 0 else " "
+                res.append("\u201c" if prev.isspace() or prev in "([" else "\u201d")
+            else:
+                res.append(ch)
+        out.append("".join(res))
+    return "".join(out)
+
+
 def write(rel, *, title, desc, page, stage, main, data, after_main=False, extra_head="", scripts=()):
     depth = rel.count("/")                      # fixed/index.html -> 1
     nav_root = "../" * depth
@@ -92,6 +116,7 @@ def write(rel, *, title, desc, page, stage, main, data, after_main=False, extra_
         f'<a class="link" href="{nav_root}{n["path"]}"{" aria-current=\"page\"" if rel.startswith(n["path"]) else ""}>{escape(n["label"])}</a>'
         for n in site["nav"])
     path = rel[:-len("index.html")] if rel.endswith("index.html") else rel
+    main = main.replace("{root}", root)
     html = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -123,6 +148,8 @@ def write(rel, *, title, desc, page, stage, main, data, after_main=False, extra_
 </body>
 </html>
 """
+    head, body = html.split("<body", 1)
+    html = head + smarten("<body" + body)
     path = OUT / rel
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(html, encoding="utf-8")
@@ -168,7 +195,7 @@ def build_fixed():
             f'<div class="win-glow" style="left:{pct(w["x"] - w["w"])};top:{pct(w["y"] - w["h"] * 0.7)};width:{pct(w["w"] * 3)};height:{pct(w["h"] * 2.4)}"></div>'
             f'<a class="win-hit" href="#{e["id"]}" tabindex="-1" style="left:{pct(w["x"] - 0.012)};top:{pct(w["y"] - 0.012)};'
             f'width:{pct(w["w"] + 0.024)};height:{pct(w["h"] + 0.024)}"></a>')
-    stage = ('<div class="stage" aria-hidden="true" style="--stage-bg:#2a2b4d"><div class="plate" id="plate">'
+    stage = ('<div class="stage" aria-hidden="true" style="--stage-bg:#3a414b"><div class="plate" id="plate">'
              '<img src="{art}/dark.jpg" srcset="{art}/dark-1280.jpg 1280w, {art}/dark.jpg 2560w" '
              'sizes="(max-width: 760px) 100vw, (max-aspect-ratio: 4/5) 100vw, 72vw" alt="" width="2560" height="2560" decoding="async" fetchpriority="high">'
              + "".join(layers) + '</div><div class="scrim"></div></div>')
@@ -177,14 +204,22 @@ def build_fixed():
 
     def story(i, e):
         rows = "".join(f'<p><span class="lab">{escape(r["label"])}</span>{r["text"]}</p>' for r in e["rows"])
+        if e.get("shot"):   # 8 Dec: a real screen of our own build (his pick: our own builds only)
+            sh = e["shot"]
+            rows += (f'<figure class="shot"><img src="{{root}}assets/work/{sh["file"]}" alt="{escape(sh["alt"])}" '
+                     f'width="{sh["w"]}" height="{sh["h"]}" loading="lazy" decoding="async">'
+                     f'<figcaption>{escape(sh["caption"])}</figcaption></figure>')
         return (f'<article class="fix" id="{e["id"]}"><h3><span class="n" aria-hidden="true">{i + 1:02d}/{n:02d}</span>{escape(e["title"])}</h3>'
                 f'<p class="problem">{e["problem"]}</p>{rows}</article>')
-    clients = [(i, e) for i, e in enumerate(f["entries"]) if not e.get("own")]
+    clients = [(i, e) for i, e in enumerate(f["entries"]) if not e.get("own") and not e.get("before")]
+    before = [(i, e) for i, e in enumerate(f["entries"]) if e.get("before")]
     ours = [(i, e) for i, e in enumerate(f["entries"]) if e.get("own")]
     # Two chapters, each followed by a window onto the city with more of its windows lit.
     parts.append(chapter('<h2>Work for clients</h2>' + "".join(story(i, e) for i, e in clients), cls="fixes"))
     parts.append(window("win", f'data-lit="{len(clients)}"'))
-    parts.append(chapter('<h2>Our own work</h2>' + "".join(story(i, e) for i, e in ours), cls="fixes"))
+    parts.append(chapter('<h2>Our own work</h2>' + "".join(story(i, e) for i, e in ours)
+                         + ((f'<h2 class="h2-next">{escape(f["before_title"])}</h2><p class="problem">{escape(f["before_note"])}</p>'
+                             + "".join(story(i, e) for i, e in before)) if before else ""), cls="fixes"))
     parts.append(window("win", f'data-lit="{n}"'))
     parts.append(end_block(f["end"]))
     data = {"windows": [{"cx": w["x"] + w["w"] / 2, "cy": w["y"] + w["h"] / 2} for w in wins],
@@ -221,7 +256,7 @@ def build_writing():
             build_post(p)
     nb = g["notebook"]
     # The painting comes after the words in reading order: the pieces on the notebook page are the real list.
-    stage = ('<div class="stage" style="--stage-bg:#151629"><div class="plate" id="plate">'
+    stage = ('<div class="stage" style="--stage-bg:#1e2228"><div class="plate" id="plate">'
              '<img src="{art}/ambient.jpg" alt="" width="2560" height="2560" decoding="async" fetchpriority="high">'
              '<img class="layer lamp" src="{art}/lit.jpg" alt="" width="2560" height="2560" decoding="async">'
              f'<div class="nb" style="left:{pct(nb["x"])};top:{pct(nb["y"])};width:{pct(nb["w"])};height:{pct(nb["h"])}">'
@@ -243,7 +278,7 @@ def build_post(p):
     main = (f'<section class="stop fit" data-sec="post"><div class="block"><p class="lab">{escape(p.get("shown", ""))}</p>'
             f'<h1>{escape(p["title"])}</h1><div class="post">{body}</div>{foot("../../")}</div></section>')
     write(f'writing/{p["slug"]}/index.html', title=f'{p["title"]} · Vishal Gupta', desc=p.get("summary", p["title"]),
-          page="writing", stage=('<div class="stage" aria-hidden="true" style="--stage-bg:#151629"><div class="plate" id="plate">'
+          page="writing", stage=('<div class="stage" aria-hidden="true" style="--stage-bg:#1e2228"><div class="plate" id="plate">'
                                  '<img src="{art}/ambient.jpg" alt=""><img class="layer lamp-lit" src="{art}/lit.jpg" alt=""></div>'
                                  '<div class="scrim"></div></div>').replace("{art}", "{art}"),
           main=main, data={"rest": geometry("writing")["rest"], "radius": 0.2, "overview": geometry("writing")["overview"], "zoom": 1})
@@ -253,7 +288,7 @@ def build_resources():
     r, g = load("resources.yaml"), geometry("resources")
     objs = "".join(f'<img class="obj layer" data-obj="{name}" src="{{art}}/{name}.webp" alt="" decoding="async">' for name in g["objects"])
     heroes = "".join(f'<img class="hero" data-obj="{name}" src="{{art}}/{name}-hero.webp" alt="" decoding="async">' for name in g["objects"])
-    stage = ('<div class="stage" aria-hidden="true" style="--stage-bg:#cbb8d8"><div class="plate" id="plate">'
+    stage = ('<div class="stage" aria-hidden="true" style="--stage-bg:#c3c9d2"><div class="plate" id="plate">'
              '<img src="{art}/shelf.jpg" alt="" width="3200" height="1800" decoding="async" fetchpriority="high">'
              + objs + '</div><div class="scrim"></div>' + heroes + '</div>')
     parts = [f'<section class="stop" data-sec="intro"><div class="block"><h1>{escape(r["h1"])}</h1><p class="lede">{escape(r["lede"])}</p></div></section>']
@@ -273,7 +308,7 @@ def build_resources():
 def build_about():
     a, g = load("about.yaml"), geometry("about")
     short = {e["id"]: e.get("short", e["title"]) for e in load("fixed.yaml")["entries"]}
-    stage = ('<div class="stage" aria-hidden="true" style="--stage-bg:#968eb5"><div class="plate" id="plate">'
+    stage = ('<div class="stage" aria-hidden="true" style="--stage-bg:#9da5b0;background-image:url({art}/wall.jpg);background-size:auto 100%;background-repeat:repeat-x;background-position:center"><div class="plate" id="plate">'
              f'<div class="pano" style="width:{g["places"] * 100}%"><img src="{{art}}/panorama.jpg" alt="" decoding="async" fetchpriority="high"></div>'
              '<img class="layer" src="{art}/frame.webp" alt="" decoding="async">'
              '<div class="layer frame-tint" style="-webkit-mask-image:url({art}/frame.webp);mask-image:url({art}/frame.webp);'

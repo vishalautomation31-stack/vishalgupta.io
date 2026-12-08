@@ -12,4 +12,4 @@ nav:
 # booking_endpoint: the Web app URL of tools/booking-apps-script.gs (his Google Sheet). Empty: buttons open LinkedIn.
 booking_endpoint: ""
 # from_price: shown in the questions on Home (his dialog, 30 Nov).
-from_price: "Rs 75,000"
+from_price: ""   # 8 Dec, his dialog: "no price please"

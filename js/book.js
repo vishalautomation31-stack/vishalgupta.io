@@ -74,7 +74,7 @@
 
   if (!endpoint) {
     form.querySelector('[type=submit]').disabled = true;
-    msg.innerHTML = 'Online booking opens in a day or two. Until then, <a href="' + form.dataset.fallback + '" target="_blank" rel="noopener">message me on LinkedIn</a> with a time that suits you.';
+    msg.innerHTML = 'Booking here isn’t switched on yet. Until it is, <a href="' + form.dataset.fallback + '" target="_blank" rel="noopener">message me on LinkedIn</a> with a time that suits you.';
   }
   pickedDay = days.length ? iso(days[0].d) : null;
   renderDays();
